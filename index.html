@@ -422,10 +422,8 @@ p{margin:0}
       <button class="search-clear" id="searchClear" title="مسح" hidden>×</button>
     </div>
 
-    <!-- أزرار الشركات (الفلتر الأول) -->
+    <!-- أزرار الشركات (الفلتر) -->
     <div class="chips" id="companyChips"></div>
-    <!-- أزرار الأقسام -->
-    <div class="chips" id="chips"></div>
   </header>
 
   <!-- ===== الشاشات ===== -->
@@ -437,7 +435,6 @@ p{margin:0}
         <span id="listCount" class="list-count">٠ صنف</span>
         <select id="sortSelect" class="sort-select" title="الترتيب">
           <option value="company">ترتيب: الشركة</option>
-          <option value="section">ترتيب: القسم</option>
           <option value="name">ترتيب: الاسم</option>
           <option value="profit">ترتيب: الربح</option>
           <option value="new">ترتيب: الأحدث</option>
@@ -547,11 +544,6 @@ p{margin:0}
       <input id="f-company" type="text" list="companiesDatalist" placeholder="مثال: شركة بسمة">
       <small>اكتب شركة جديدة أو اختار شركة موجودة من القائمة</small>
     </label>
-    <label class="field">
-      <span>القسم (اختياري)</span>
-      <input id="f-section" type="text" list="sectionsList" placeholder="مثال: حنة / مستحضرات">
-      <datalist id="sectionsList"></datalist>
-    </label>
     <datalist id="companiesDatalist"></datalist>
     <label class="field">
       <span>عدد الوحدات داخل الكرتونة <b style="color:#b91c1c">*</b></span>
@@ -619,7 +611,7 @@ p{margin:0}
       <select id="exportCompany" class="plain-select"></select>
     </label>
     <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
-    <p class="hint">أعمدة الملف: اسم الصنف · القسم · عدد الوحدات داخل الكرتونة · سعر الكرتونة (شراء) · سعر القطعة (شراء) · سعر الكرتونة (بيع) · سعر القطعة (بيع)</p>
+    <p class="hint">أعمدة الملف: اسم الصنف · الشركة · عدد الوحدات داخل الكرتونة · سعر الكرتونة (شراء) · سعر القطعة (شراء) · سعر الكرتونة (بيع) · سعر القطعة (بيع)</p>
   </div>
 </div>
 
@@ -687,7 +679,7 @@ p{margin:0}
    ============================================================
    إيه اللي بيحصل في الملف ده؟
    1) البيانات: بتتحفظ في localStorage جوه المتصفح (مفيش سيرفر).
-   2) الشاشة: عرض الأصناف + البحث + الأقسام.
+   2) الشاشة: عرض الأصناف + البحث + الشركات.
    3) الحسابات: ربح الكرتونة والقطعة ونسبة الربح.
    4) الإضافة والتعديل والحذف.
    5) إكسيل: تصدير واستيراد ملف .xlsx.
@@ -702,18 +694,17 @@ const STORE_KEY = 'gumla_prices_v1';   // اسم الخانة اللي بنحف�
 // ملاحظة مهمة: أسعار الشراء في الصورة مش واضحة، فسايبينها فاضية (null)
 // لحد ما تتأكد. البرنامج بيحسب الربح بس لما سعر الشراء موجود.
 const SEED_ITEMS = [
-  { name:'عبوة بسمة ملون فاخر ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:230, sellPiece:52 },
-  { name:'عبوة بسمة ملون بالتقليد ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:260, sellPiece:50 },
-  { name:'عبوة بسمة الأسمر ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:940, sellPiece:94 },
-  { name:'عبوة بسمة زيرو ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:861, sellPiece:48 },
-  { name:'عبوة بسمة غزارة ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:670, sellPiece:35 }
+  { name:'عبوة بسمة ملون فاخر ٥٠ جم', company:'', pack:null, buyCarton:null, buyPiece:null, sellCarton:230, sellPiece:52 },
+  { name:'عبوة بسمة ملون بالتقليد ٥٠ جم', company:'', pack:null, buyCarton:null, buyPiece:null, sellCarton:260, sellPiece:50 },
+  { name:'عبوة بسمة الأسمر ٥٠ جم', company:'', pack:null, buyCarton:null, buyPiece:null, sellCarton:940, sellPiece:94 },
+  { name:'عبوة بسمة زيرو ٥٠ جم', company:'', pack:null, buyCarton:null, buyPiece:null, sellCarton:861, sellPiece:48 },
+  { name:'عبوة بسمة غزارة ٥٠ جم', company:'', pack:null, buyCarton:null, buyPiece:null, sellCarton:670, sellPiece:35 }
 ];
 
 // حالة التطبيق (كل حاجة بتتحكم في الشاشة)
 const state = {
   items: [],          // الأصناف
   query: '',          // كلمة البحث
-  section: 'all',     // القسم المختار
   company: 'all',     // الشركة المختارة
   sort: 'company'     // الترتيب
 };
@@ -725,6 +716,12 @@ function loadData(){
     if(raw){
       const data = JSON.parse(raw);
       state.items = Array.isArray(data) ? data : (data.items || []);
+      // ترحيل: «القسم» اتشال من التطبيق — بنمسحه من الأصناف القديمة
+      // من غير ما نلمس أي بيانات تانية (الاسم، الشركة، الأسعار…).
+      if(state.items.some(it => it.section !== undefined)){
+        state.items = state.items.map(({ section, ...rest }) => rest);
+        saveData();
+      }
       return;
     }
   }catch(e){ console.warn('مشكلة في قراءة البيانات', e); }
@@ -831,30 +828,22 @@ function renderChips(){
     return `<button class="chip chip-company${active}" data-company="${escapeAttr(c)}">${escapeHtml(label)}</button>`;
   }).join('');
 
-  // صف الأقسام
-  const sections = ['all', ...new Set(state.items.map(i => (i.section || '').trim()).filter(Boolean))];
-  $('#chips').innerHTML = sections.map(s => {
-    const label = s === 'all' ? 'كل الأقسام' : s;
-    const active = state.section === s ? ' is-active' : '';
-    return `<button class="chip${active}" data-section="${escapeAttr(s)}">${escapeHtml(label)}</button>`;
-  }).join('');
+  // ملاحظة: فلتر الأقسام اتشال بناءً على طلب محمود — البحث والشركات بس.
 }
 
-// تصفية حسب البحث والقسم
+// تصفية حسب البحث والشركة
 function visibleItems(){
   const q = norm(state.query);
   let list = state.items.filter(it => {
-    if(state.section !== 'all' && (it.section || '').trim() !== state.section) return false;
     if(state.company !== 'all' && (it.company || '').trim() !== state.company) return false;
     if(!q) return true;
-    return norm(it.name).includes(q) || norm(it.section).includes(q) || norm(it.company).includes(q);
+    return norm(it.name).includes(q) || norm(it.company).includes(q);
   });
 
   const profitOf = it => { const c = calc(it); return c.cartonProfit === null ? -Infinity : c.cartonProfit; };
   if(state.sort === 'name') list.sort((a,b) => String(a.name).localeCompare(String(b.name), 'ar'));
   else if(state.sort === 'profit') list.sort((a,b) => profitOf(b) - profitOf(a));
   else if(state.sort === 'new') list.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
-  else if(state.sort === 'section') list.sort((a,b) => String(a.section||'').localeCompare(String(b.section||''), 'ar'));
   else list.sort((a,b) => String(a.company||'').localeCompare(String(b.company||''), 'ar'));
   return list;
 }
@@ -913,7 +902,7 @@ function renderList(){
     return;
   }
 
-  // لو الترتيب بالقسم: نعرض عنوان لكل قسم
+  // لو الترتيب بالشركة: نعرض عنوان لكل شركة
   if(state.sort === 'company'){
     const groups = new Map();
     list.forEach(it => {
@@ -976,14 +965,11 @@ function renderAll(){
   renderProfit();
   renderCompanies();
   renderKpis();
-  fillSectionsList();
+  fillLists();
 }
 
-// قائمة الأقسام في نموذج الإضافة
-function fillSectionsList(){
-  const secs = [...new Set(state.items.map(i => (i.section||'').trim()).filter(Boolean))];
-  $('#sectionsList').innerHTML = secs.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
-
+// قوائم الاختيار في النماذج (الشركات)
+function fillLists(){
   // الشركات في قائمة الاختيار
   const comps = [...new Set(state.items.map(i => (i.company||'').trim()).filter(Boolean))];
   $('#companiesDatalist').innerHTML = comps.map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
@@ -1114,7 +1100,6 @@ function openEdit(id){
   $('#f-id').value = it.id;
   $('#f-name').value = it.name || '';
   $('#f-company').value = it.company || '';
-  $('#f-section').value = it.section || '';
   $('#f-pack').value = it.pack ?? '';
   $('#f-buyCarton').value = it.buyCarton ?? '';
   $('#f-buyPiece').value = it.buyPiece ?? '';
@@ -1132,7 +1117,6 @@ function saveItem(e){
   const data = {
     name: $('#f-name').value.trim(),
     company: $('#f-company').value.trim(),
-    section: $('#f-section').value.trim(),
     pack: num($('#f-pack').value),
     buyCarton: num($('#f-buyCarton').value),
     buyPiece: num($('#f-buyPiece').value),
@@ -1201,7 +1185,6 @@ function toast(msg){
 const XLSX_HEADERS = [
   'اسم الصنف',
   'الشركة',
-  'القسم',
   'عدد الوحدات داخل الكرتونة',
   'سعر الكرتونة (شراء)',
   'سعر القطعة (شراء)',
@@ -1227,7 +1210,6 @@ function exportExcel(){
     return [
       it.name,
       it.company || '',
-      it.section || '',
       c.pack ?? '',
       c.buyC ?? '',
       c.buyP ?? '',
@@ -1240,7 +1222,7 @@ function exportExcel(){
   });
 
   const ws = XLSX.utils.aoa_to_sheet([XLSX_HEADERS, ...rows]);
-  ws['!cols'] = [{wch:32},{wch:18},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
+  ws['!cols'] = [{wch:32},{wch:18},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'أسعار الجملة');
   const d = new Date();
@@ -1273,7 +1255,6 @@ function importExcel(file){
       const col = {
         name: pickColumn(headers, h => h.includes('اسم') || h === 'الصنف'),
         company: pickColumn(headers, h => h.includes('شركة') || h.includes('مورد')),
-        section: pickColumn(headers, h => h.includes('قسم')),
         pack: pickColumn(headers, h => h.includes('عدد') || h.includes('وحدات')),
         buyCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('شر')),
         buyPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('شر')),
@@ -1296,7 +1277,6 @@ function importExcel(file){
           createdAt: Date.now(),
           name: String(get(col.name)).trim(),
           company: String(get(col.company) || '').trim(),
-          section: String(get(col.section) || '').trim(),
           pack: num(get(col.pack)),
           buyCarton: num(get(col.buyCarton)),
           buyPiece: num(get(col.buyPiece)),
@@ -1416,7 +1396,7 @@ function buildItemShot(it){
     '<div class="shot-head"><div><div class="shot-title">جدول أسعار جملة أونلاين</div>' +
     '<div class="shot-sub">' + new Date().toLocaleDateString('ar-EG') + '</div></div></div>' +
     '<div class="shot-item-name">' + escapeHtml(it.name) + '</div>' +
-    '<div class="shot-item-pack">' + (it.section ? escapeHtml(it.section) + ' · ' : '') + 'عدد الوحدات داخل الكرتونة: ' + (c.pack ? c.pack : '—') + '</div>' +
+    '<div class="shot-item-pack">' + 'عدد الوحدات داخل الكرتونة: ' + (c.pack ? c.pack : '—') + '</div>' +
     '<div class="shot-grid">' +
       '<div class="shot-cell buy">شراء كرتونة<b>' + fmt(c.buyC) + '</b></div>' +
       '<div class="shot-cell sell">بيع كرتونة<b>' + fmt(c.sellC) + '</b></div>' +
@@ -1471,14 +1451,6 @@ function bindEvents(){
     const b = e.target.closest('.chip');
     if(!b) return;
     state.company = b.dataset.company;
-    renderChips(); renderList();
-  });
-
-  // الأقسام
-  $('#chips').addEventListener('click', e => {
-    const b = e.target.closest('.chip');
-    if(!b) return;
-    state.section = b.dataset.section;
     renderChips(); renderList();
   });
 
