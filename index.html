@@ -544,7 +544,7 @@ p{margin:0}
     </label>
     <label class="field">
       <span>الشركة / المورد</span>
-      <input id="f-company" type="text" list="companiesList" placeholder="مثال: شركة بسمة">
+      <input id="f-company" type="text" list="companiesDatalist" placeholder="مثال: شركة بسمة">
       <small>اكتب شركة جديدة أو اختار شركة موجودة من القائمة</small>
     </label>
     <label class="field">
@@ -552,7 +552,7 @@ p{margin:0}
       <input id="f-section" type="text" list="sectionsList" placeholder="مثال: حنة / مستحضرات">
       <datalist id="sectionsList"></datalist>
     </label>
-    <datalist id="companiesList"></datalist>
+    <datalist id="companiesDatalist"></datalist>
     <label class="field">
       <span>عدد الوحدات داخل الكرتونة <b style="color:#b91c1c">*</b></span>
       <input id="f-pack" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: ١٢" required>
@@ -986,7 +986,7 @@ function fillSectionsList(){
 
   // الشركات في قائمة الاختيار
   const comps = [...new Set(state.items.map(i => (i.company||'').trim()).filter(Boolean))];
-  $('#companiesList').innerHTML = comps.map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
+  $('#companiesDatalist').innerHTML = comps.map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
 
   // قائمة «تصدير شركة واحدة»
   const sel = $('#exportCompany');
