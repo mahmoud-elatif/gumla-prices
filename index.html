@@ -521,9 +521,9 @@ p{margin:0}
       <datalist id="sectionsList"></datalist>
     </label>
     <label class="field">
-      <span>عدد الوحدات داخل الكرتونة</span>
-      <input id="f-pack" type="number" inputmode="numeric" min="0" step="1" placeholder="مثال: ١٢">
-      <small>بيخلي البرنامج يحوّل بين سعر الكرتونة وسعر القطعة</small>
+      <span>عدد الوحدات داخل الكرتونة <b style="color:#b91c1c">*</b></span>
+      <input id="f-pack" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: ١٢" required>
+      <small>عليه بيتحسب سعر القطعة أوتوماتيك (سعر الكرتونة ÷ عدد الوحدات)</small>
     </label>
 
     <div class="field-group">
@@ -960,6 +960,43 @@ function updateLivePreview(){
   $('#livePreview').innerHTML = parts.length ? parts.join(' · ') : 'اكتب أسعار الشراء والبيع عشان يظهر الربح هنا.';
 }
 
+/* ---------- ٣-ب) الربط الأوتوماتيك: سعر الكرتونة ↔ سعر القطعة ---------- */
+
+// تقريب لخانتين عشريتين (عشان مفيش كسور غريبة زي 19.999999)
+function round2(n){
+  return String(Math.round(n * 100) / 100);
+}
+
+// الخانة اللي محمود بيكتب فيها هي اللي تتحكم، والتانية بتتحسب منها.
+// changed = id الخانة اللي اتغيرت (#f-pack أو #f-buyCarton ... إلخ)
+function autoLink(changed){
+  const pack = num($('#f-pack').value);
+  if(!pack || pack <= 0) return;   // من غير عدد وحدات مفيش حساب
+
+  const pairs = [
+    { carton:'#f-buyCarton',  piece:'#f-buyPiece'  },   // الشراء
+    { carton:'#f-sellCarton', piece:'#f-sellPiece' }    // البيع
+  ];
+
+  pairs.forEach(p => {
+    const cEl = $(p.carton), pEl = $(p.piece);
+
+    if(changed === p.carton){
+      // كتب سعر الكرتونة -> نحسب سعر القطعة
+      const c = num(cEl.value);
+      pEl.value = (c === null) ? '' : round2(c / pack);
+    }else if(changed === p.piece){
+      // كتب سعر القطعة -> نحسب سعر الكرتونة
+      const v = num(pEl.value);
+      cEl.value = (v === null) ? '' : round2(v * pack);
+    }else if(changed === '#f-pack'){
+      // غيّر عدد الوحدات -> نعيد حساب سعر القطعة من سعر الكرتونة لو موجود
+      const c = num(cEl.value);
+      if(c !== null) pEl.value = round2(c / pack);
+    }
+  });
+}
+
 /* ---------- ٤) الإضافة والتعديل والحذف ---------- */
 
 // فتح نافذة إضافة صنف جديد
@@ -1005,6 +1042,7 @@ function saveItem(e){
     sellPiece: num($('#f-sellPiece').value)
   };
   if(!data.name){ toast('اكتب اسم الصنف'); return; }
+  if(!data.pack || data.pack <= 0){ toast('اكتب عدد الوحدات داخل الكرتونة'); $('#f-pack').focus(); return; }
 
   if(id){
     const i = state.items.findIndex(x => x.id === id);
@@ -1353,7 +1391,7 @@ function bindEvents(){
   // نموذج الصنف
   $('#itemForm').addEventListener('submit', saveItem);
   ['#f-pack','#f-buyCarton','#f-buyPiece','#f-sellCarton','#f-sellPiece'].forEach(s => {
-    $(s).addEventListener('input', updateLivePreview);
+    $(s).addEventListener('input', () => { autoLink(s); updateLivePreview(); });
   });
   $('#btnDelete').addEventListener('click', () => deleteItem($('#f-id').value));
 
