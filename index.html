@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<!--
+  جدول أسعار جملة أونلاين — الصفحة الرئيسية
+  ==========================================
+  الملف ده هو الهيكل بس (العناصر اللي بتشوفها على الشاشة).
+  الألوان والشكل في ملف style.css
+  البرمجة والحسابات في ملف app.js
+  البيانات بتتخزن جوه المتصفح نفسه (localStorage) — مفيش سيرفر ولا داتابيز.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="جملة أونلاين">
+  <meta name="description" content="جدول أسعار الجملة: كرتونة وقطعة، شراء وبيع، مع صافي الربح والتصدير والاستيراد من إكسيل">
+  <title>جدول أسعار جملة أونلاين</title>
+  <style>
+/* ============================================================
+   جدول أسعار جملة أونلاين — ملف الألوان والشكل (style.css)
+   كل حاجة هنا بتتحكم في الشكل بس: الألوان، الخطوط، الكروت،
+   الشريط السفلي، النوافذ اللي بتطلع من تحت.
+   ============================================================ */
+
+/* ---------- الأساسيات ---------- */
+:root{
+  --bg:#f2f5f4;            /* لون الخلفية */
+  --card:#ffffff;          /* لون الكروت */
+  --ink:#0f1f1c;           /* لون الخط الأساسي */
+  --muted:#6b7f7a;         /* لون الخط الثانوي */
+  --line:#e2e8e6;          /* لون الخطوط الفاصلة */
+  --brand:#0f766e;         /* اللون الأساسي (أخضر غامق) */
+  --brand-soft:#e6f4f1;
+  --buy:#1d4ed8;           /* لون الشراء */
+  --buy-soft:#e8effd;
+  --sell:#b91c1c;          /* لون البيع */
+  --sell-soft:#fdeaea;
+  --good:#0b7a4b;          /* لون الربح */
+  --warn:#b45309;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(15,31,28,.06), 0 6px 18px rgba(15,31,28,.06);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  overflow-x:hidden;
+  font-family:"Cairo","Tajawal","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:16px}
+h1,h2,h3{margin:0;font-weight:800}
+p{margin:0}
+
+/* ---------- إطار التطبيق ---------- */
+.app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100vh;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  background:var(--bg);
+  position:relative;
+}
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg,#0f766e 0%,#12857c 100%);
+  color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
+  border-radius:0 0 22px 22px;
+  box-shadow:0 8px 20px rgba(15,118,110,.22);
+}
+.topbar-row{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand-logo{
+  width:38px;height:38px;flex:0 0 38px;border-radius:12px;
+  background:rgba(255,255,255,.16);
+  display:grid;place-items:center;font-weight:900;font-size:19px;
+}
+.brand-text{min-width:0}
+.brand-text h1{font-size:16.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text p{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{
+  border:0;background:rgba(255,255,255,.16);color:#fff;
+  width:36px;height:36px;border-radius:12px;font-size:20px;line-height:1;
+  display:grid;place-items:center;
+}
+.icon-btn:active{transform:scale(.96)}
+
+/* الأرقام السريعة */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.kpi{
+  background:rgba(255,255,255,.14);
+  border-radius:14px;padding:7px 4px;text-align:center;
+  display:flex;flex-direction:column;gap:1px;
+}
+.kpi b{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.kpi span{font-size:10.5px;opacity:.9}
+
+/* خانة البحث */
+.search{
+  margin-top:12px;position:relative;display:flex;align-items:center;
+  background:#fff;border-radius:14px;padding:0 12px;height:46px;
+  box-shadow:inset 0 0 0 1px rgba(15,118,110,.12);
+}
+.search-icon{width:19px;height:19px;fill:#8aa19c;flex:0 0 19px}
+.search input{
+  border:0;outline:0;flex:1;height:100%;background:transparent;
+  padding:0 8px;color:var(--ink);font-size:15.5px;
+}
+.search input::-webkit-search-cancel-button{display:none}
+.search-clear{
+  border:0;background:#eef3f2;color:#5b736e;width:26px;height:26px;
+  border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center;
+}
+
+/* أزرار الأقسام */
+.chips{
+  display:flex;gap:7px;overflow-x:auto;margin-top:10px;
+  padding-bottom:2px;scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  border:0;flex:0 0 auto;padding:7px 13px;border-radius:999px;
+  background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;
+  white-space:nowrap;
+}
+.chip.is-active{background:#fff;color:var(--brand)}
+
+/* ---------- الشاشات ---------- */
+.screens{padding:14px 12px 8px}
+.screen{display:none}
+.screen.is-active{display:block}
+
+/* شريط الترتيب */
+.list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.list-count{font-size:12.5px;color:var(--muted);font-weight:700}
+.sort-select{
+  border:0;background:#fff;color:var(--ink);border-radius:10px;
+  padding:7px 10px;font-size:12.5px;font-weight:700;
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+
+/* ---------- كارت الصنف ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.section-head{
+  margin:6px 2px 0;font-size:13px;font-weight:800;color:var(--brand);
+  display:flex;align-items:center;gap:6px;
+}
+.section-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.card{
+  background:var(--card);border-radius:var(--radius);padding:12px 13px;
+  box-shadow:var(--shadow);
+  border:1px solid #eef2f1;
+}
+.card-top{display:flex;align-items:flex-start;gap:8px}
+.card-name{font-size:15.5px;font-weight:800;flex:1;line-height:1.35}
+.card-pack{
+  flex:0 0 auto;background:var(--brand-soft);color:var(--brand);
+  border-radius:9px;padding:3px 8px;font-size:11.5px;font-weight:800;
+  white-space:nowrap;
+}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.price-box{border-radius:12px;padding:7px 9px}
+.price-box.buy{background:var(--buy-soft)}
+.price-box.sell{background:var(--sell-soft)}
+.price-box .pb-title{font-size:11px;font-weight:800;margin-bottom:2px}
+.price-box.buy .pb-title{color:var(--buy)}
+.price-box.sell .pb-title{color:var(--sell)}
+.price-box .pb-row{display:flex;justify-content:space-between;font-size:12.5px;color:#31413e}
+.price-box .pb-row b{font-weight:800;color:var(--ink)}
+
+.profit-line{
+  margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;
+}
+.pill{
+  background:#f4f7f6;border-radius:999px;padding:4px 9px;
+  font-size:11.5px;font-weight:700;color:#41544f;
+}
+.pill.good{background:#e7f6ee;color:var(--good)}
+.pill.bad{background:#fdeaea;color:#b91c1c}
+.pill.none{background:#fff7e6;color:var(--warn)}
+
+.card-actions{display:flex;gap:8px;margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
+.card-actions button{
+  flex:1;border:0;background:#f4f7f6;color:#31413e;border-radius:11px;
+  padding:8px 6px;font-size:12.5px;font-weight:700;
+}
+.card-actions button.primary{background:var(--brand-soft);color:var(--brand)}
+.card-actions button.danger{background:#fdeaea;color:#b91c1c}
+
+/* ---------- الحالة الفاضية ---------- */
+.empty{text-align:center;padding:36px 18px}
+.empty-icon{font-size:40px}
+.empty h2{font-size:17px;margin:8px 0 4px}
+.empty p{font-size:13.5px;color:var(--muted)}
+.empty-actions{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* ---------- الأرباح ---------- */
+.profit-head{margin-bottom:12px}
+.profit-head h2{font-size:18px}
+.profit-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.profit-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profit-card{
+  background:#fff;border-radius:var(--radius);padding:12px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;
+}
+.profit-card.big{grid-column:1 / -1;background:linear-gradient(135deg,#0f766e,#12968a);color:#fff}
+.profit-card span{font-size:12px;color:var(--muted);font-weight:700}
+.profit-card.big span,.profit-card.big small{color:rgba(255,255,255,.9)}
+.profit-card b{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.profit-card.big b{font-size:30px}
+.profit-card small{font-size:10.5px;color:var(--muted)}
+.section-title{font-size:14px;margin:18px 2px 8px}
+.notice{
+  margin-top:12px;background:#fff7e6;color:#8a5a00;border:1px solid #ffe2b0;
+  border-radius:14px;padding:11px 12px;font-size:12.5px;line-height:1.6;
+}
+
+/* ---------- الشريط السفلي ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  max-width:520px;margin:0 auto;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.tab{
+  border:0;background:transparent;color:#7c918c;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:10.5px;font-weight:700;padding:4px 0;border-radius:12px;
+}
+.tab-ico{font-size:18px;line-height:1}
+.tab.is-active{color:var(--brand)}
+.tab.is-active .tab-ico{transform:translateY(-1px)}
+.tab-add .tab-ico{
+  width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-size:22px;margin-top:-14px;
+  box-shadow:0 6px 14px rgba(15,118,110,.35);
+}
+.tab-add{color:var(--brand)}
+
+/* زر عائم (مخفي على الموبايل الصغير لأنه موجود في الشريط) */
+.fab{
+  position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:16px;
+  width:54px;height:54px;border-radius:50%;border:0;
+  background:var(--brand);color:#fff;font-size:26px;line-height:1;
+  box-shadow:0 10px 22px rgba(15,118,110,.35);display:none;z-index:35;
+}
+
+/* ---------- النوافذ اللي بتطلع من تحت ---------- */
+.sheet-backdrop{
+  position:fixed;inset:0;background:rgba(8,24,21,.42);z-index:50;
+}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;overflow-x:hidden;
+  max-width:520px;margin:0 auto;
+  background:#fff;border-radius:24px 24px 0 0;
+  max-height:92vh;overflow-y:auto;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom));
+  animation:slideUp .18s ease-out;
+}
+@keyframes slideUp{from{transform:translateY(16px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet-grip{width:44px;height:5px;border-radius:99px;background:#e2e8e6;margin:9px auto 0}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px 6px;
+}
+.sheet-head h2{font-size:17px}
+.sheet-head .icon-btn{background:#f1f5f4;color:#41544f}
+.sheet-body{padding:6px 16px 10px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- حقول الإدخال ---------- */
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 0;min-width:0}
+.field>span{font-size:12.5px;font-weight:800;color:#31413e}
+.field small{font-size:10.5px;color:var(--muted)}
+.field input{
+  width:100%;min-width:0;
+  height:46px;border-radius:13px;border:1px solid var(--line);
+  background:#f8faf9;padding:0 12px;color:var(--ink);outline:0;
+}
+.field input:focus{border-color:var(--brand);background:#fff}
+.field-row{display:flex;gap:10px;min-width:0}
+.field-group{border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.field-group-title{font-size:12.5px;font-weight:900}
+.field-group-title.buy{color:var(--buy)}
+.field-group-title.sell{color:var(--sell)}
+
+.live-preview{
+  background:var(--brand-soft);border-radius:14px;padding:10px 12px;
+  font-size:12.5px;color:#0b4f49;line-height:1.8;font-weight:700;
+}
+
+.sheet-actions{display:flex;gap:8px;margin-top:4px}
+.btn{
+  border:0;border-radius:14px;padding:13px 16px;font-size:14.5px;font-weight:800;
+  flex:1;
+}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(15,118,110,.25)}
+.btn-ghost{background:#f1f5f4;color:#31413e}
+.btn-danger{background:#fdeaea;color:#b91c1c;flex:0 0 auto}
+
+/* أزرار كبيرة في النوافذ */
+.big-action{
+  display:flex;align-items:center;gap:12px;text-align:right;
+  border:1px solid var(--line);background:#fff;border-radius:16px;
+  padding:12px 14px;width:100%;
+}
+.big-action:active{background:#f8faf9}
+.big-action-ico{
+  width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--brand-soft);
+  display:grid;place-items:center;font-size:20px;
+}
+.big-action b{display:block;font-size:14px}
+.big-action small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;line-height:1.4}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.7;background:#f7faf9;border-radius:12px;padding:10px 12px}
+.picker{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow-y:auto}
+.picker button{
+  text-align:right;border:1px solid var(--line);background:#fff;border-radius:12px;
+  padding:10px 12px;font-size:13.5px;font-weight:700;
+}
+
+/* ---------- التوست (رسالة قصيرة تحت) ---------- */
+.toast{
+  position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);z-index:80;
+  background:#0f1f1c;color:#fff;padding:11px 16px;border-radius:14px;
+  font-size:13px;font-weight:700;max-width:88%;text-align:center;
+  box-shadow:0 10px 24px rgba(0,0,0,.25);
+}
+
+/* ---------- مكان تصوير الكروت ---------- */
+.share-stage{position:fixed;top:0;right:-10000px;width:390px;pointer-events:none}
+
+/* ---------- شكل الكارت اللي بيتصور ويتبعت ---------- */
+.shot{
+  width:390px;background:#fff;padding:18px;font-family:"Cairo","Tajawal",system-ui,sans-serif;
+  direction:rtl;
+}
+.shot-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #0f766e;padding-bottom:10px;margin-bottom:12px}
+.shot-title{font-size:17px;font-weight:900;color:#0f1f1c}
+.shot-sub{font-size:11px;color:#6b7f7a;font-weight:700}
+.shot-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef2f1;font-size:13px}
+.shot-row .n{font-weight:800}
+.shot-total{margin-top:12px;background:#e6f4f1;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;color:#0b4f49;line-height:1.9}
+.shot-item-name{font-size:20px;font-weight:900;margin-bottom:4px}
+.shot-item-pack{font-size:12px;color:#6b7f7a;font-weight:700;margin-bottom:10px}
+.shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.shot-cell{border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.7}
+.shot-cell.buy{background:#e8effd;color:#1d4ed8}
+.shot-cell.sell{background:#fdeaea;color:#b91c1c}
+.shot-cell b{display:block;font-size:15px;color:#0f1f1c}
+.shot-foot{margin-top:12px;font-size:10.5px;color:#8aa19c;text-align:center}
+
+/* على الشاشات الكبيرة (كمبيوتر) نكبر شوية */
+@media (min-width:560px){
+  .kpi b{font-size:17px}
+  .brand-text h1{font-size:18px}
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- ===== الشريط العلوي: الاسم + الأرقام السريعة + البحث ===== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-logo">ج</span>
+        <div class="brand-text">
+          <h1>جدول أسعار جملة أونلاين</h1>
+          <p>كرتونة وقطعة · شراء وبيع · ربح</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnMenu" title="المزيد">⋯</button>
+    </div>
+
+    <!-- الأرقام اللي بتظهر فوق على طول من غير ما تدوس حاجة -->
+    <div class="kpis">
+      <div class="kpi">
+        <b id="kpiItems">٠</b>
+        <span>صنف</span>
+      </div>
+      <div class="kpi">
+        <b id="kpiProfit">٠</b>
+        <span>ربح الكرتونة</span>
+      </div>
+      <div class="kpi">
+        <b id="kpiPieceProfit">٠</b>
+        <span>ربح القطعة</span>
+      </div>
+      <div class="kpi">
+        <b id="kpiMargin">٠٪</b>
+        <span>نسبة الربح</span>
+      </div>
+    </div>
+
+    <!-- خانة البحث -->
+    <div class="search">
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+      <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن أي صنف…">
+      <button class="search-clear" id="searchClear" title="مسح" hidden>×</button>
+    </div>
+
+    <!-- أزرار الأقسام -->
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <!-- ===== الشاشات ===== -->
+  <main class="screens">
+
+    <!-- شاشة الجدول -->
+    <section id="screen-list" class="screen is-active">
+      <div class="list-toolbar">
+        <span id="listCount" class="list-count">٠ صنف</span>
+        <select id="sortSelect" class="sort-select" title="الترتيب">
+          <option value="section">ترتيب: القسم</option>
+          <option value="name">ترتيب: الاسم</option>
+          <option value="profit">ترتيب: الربح</option>
+          <option value="new">ترتيب: الأحدث</option>
+        </select>
+      </div>
+      <div id="listWrap" class="list"></div>
+      <div id="emptyState" class="empty" hidden>
+        <div class="empty-icon">📋</div>
+        <h2>الجدول فاضي</h2>
+        <p>ابدأ بإضافة صنف، أو استورد ملف إكسيل عندك.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" data-open-add>+ إضافة صنف</button>
+          <button class="btn btn-ghost" data-import>استيراد إكسيل</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الأرباح -->
+    <section id="screen-profit" class="screen">
+      <div class="profit-head">
+        <h2>صافي الربح</h2>
+        <p>محسوب من سعر البيع ناقص سعر الشراء لكل صنف.</p>
+      </div>
+      <div class="profit-cards">
+        <div class="profit-card big">
+          <span>إجمالي ربح الكرتونة</span>
+          <b id="profitCarton">٠</b>
+          <small>مجموع (بيع الكرتونة − شراء الكرتونة) لكل الأصناف</small>
+        </div>
+        <div class="profit-card">
+          <span>إجمالي ربح القطعة</span>
+          <b id="profitPiece">٠</b>
+        </div>
+        <div class="profit-card">
+          <span>متوسط نسبة الربح</span>
+          <b id="profitMargin">٠٪</b>
+        </div>
+        <div class="profit-card">
+          <span>ربح الكرتونة لو اتباعت قطع</span>
+          <b id="profitCartonAsPieces">٠</b>
+          <small>عدد الوحدات داخل الكرتونة × ربح القطعة</small>
+        </div>
+      </div>
+      <div id="profitWarning" class="notice" hidden></div>
+      <h3 class="section-title">تفصيل كل صنف</h3>
+      <div id="profitList" class="list"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== الشريط السفلي ===== -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab is-active" data-screen="list">
+      <span class="tab-ico">▤</span><span>الجدول</span>
+    </button>
+    <button class="tab" data-screen="profit">
+      <span class="tab-ico">٪</span><span>الأرباح</span>
+    </button>
+    <button class="tab tab-add" data-open-add>
+      <span class="tab-ico">＋</span><span>إضافة</span>
+    </button>
+    <button class="tab" data-sheet="excel">
+      <span class="tab-ico">⤓</span><span>إكسيل</span>
+    </button>
+    <button class="tab" data-sheet="share">
+      <span class="tab-ico">↗</span><span>مشاركة</span>
+    </button>
+  </nav>
+
+  <button id="fab" class="fab" data-open-add title="إضافة صنف">＋</button>
+</div>
+
+<!-- ===== نافذة إضافة/تعديل صنف ===== -->
+<div class="sheet-backdrop" id="backdrop" hidden></div>
+
+<div class="sheet" id="itemSheet" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">إضافة صنف</h2>
+    <button class="icon-btn" data-close-sheet>×</button>
+  </div>
+  <form id="itemForm" class="sheet-body" autocomplete="off">
+    <input type="hidden" id="f-id">
+    <label class="field">
+      <span>اسم الصنف</span>
+      <input id="f-name" type="text" required placeholder="مثال: عبوة بسمة ملون فاخر ٥٠ جم">
+    </label>
+    <label class="field">
+      <span>القسم (اختياري)</span>
+      <input id="f-section" type="text" list="sectionsList" placeholder="مثال: حنة / مستحضرات">
+      <datalist id="sectionsList"></datalist>
+    </label>
+    <label class="field">
+      <span>عدد الوحدات داخل الكرتونة</span>
+      <input id="f-pack" type="number" inputmode="numeric" min="0" step="1" placeholder="مثال: ١٢">
+      <small>بيخلي البرنامج يحوّل بين سعر الكرتونة وسعر القطعة</small>
+    </label>
+
+    <div class="field-group">
+      <div class="field-group-title buy">أسعار الشراء (اللي بتشتري بيه)</div>
+      <div class="field-row">
+        <label class="field">
+          <span>سعر الكرتونة</span>
+          <input id="f-buyCarton" type="number" inputmode="decimal" min="0" step="0.01" placeholder="—">
+        </label>
+        <label class="field">
+          <span>سعر القطعة</span>
+          <input id="f-buyPiece" type="number" inputmode="decimal" min="0" step="0.01" placeholder="—">
+        </label>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-group-title sell">أسعار البيع (اللي بتبيع بيه)</div>
+      <div class="field-row">
+        <label class="field">
+          <span>سعر الكرتونة</span>
+          <input id="f-sellCarton" type="number" inputmode="decimal" min="0" step="0.01" placeholder="—">
+        </label>
+        <label class="field">
+          <span>سعر القطعة</span>
+          <input id="f-sellPiece" type="number" inputmode="decimal" min="0" step="0.01" placeholder="—">
+        </label>
+      </div>
+    </div>
+
+    <!-- معاينة الربح بتتحدث وانت بتكتب -->
+    <div class="live-preview" id="livePreview"></div>
+
+    <div class="sheet-actions">
+      <button type="submit" class="btn btn-primary">حفظ</button>
+      <button type="button" class="btn btn-ghost" data-close-sheet>إلغاء</button>
+      <button type="button" class="btn btn-danger" id="btnDelete" hidden>حذف</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===== نافذة إكسيل ===== -->
+<div class="sheet" id="excelSheet" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2>إكسيل</h2>
+    <button class="icon-btn" data-close-sheet>×</button>
+  </div>
+  <div class="sheet-body">
+    <button class="big-action" id="btnExport">
+      <span class="big-action-ico">⤓</span>
+      <span><b>تصدير الجدول</b><small>ينزّل ملف .xlsx فيه كل الأصناف والأرباح</small></span>
+    </button>
+    <button class="big-action" id="btnImport">
+      <span class="big-action-ico">⤒</span>
+      <span><b>استيراد ملف إكسيل</b><small>يقرأ ملف بنفس الأعمدة ويضيفه للجدول</small></span>
+    </button>
+    <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
+    <p class="hint">أعمدة الملف: اسم الصنف · القسم · عدد الوحدات داخل الكرتونة · سعر الكرتونة (شراء) · سعر القطعة (شراء) · سعر الكرتونة (بيع) · سعر القطعة (بيع)</p>
+  </div>
+</div>
+
+<!-- ===== نافذة المشاركة ===== -->
+<div class="sheet" id="shareSheet" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2>مشاركة</h2>
+    <button class="icon-btn" data-close-sheet>×</button>
+  </div>
+  <div class="sheet-body">
+    <button class="big-action" id="btnShotScreen">
+      <span class="big-action-ico">📷</span>
+      <span><b>سكرين شوت للشاشة اللي أنا فيها</b><small>صورة تبعتها واتساب أو تحفظها</small></span>
+    </button>
+    <button class="big-action" id="btnShotList">
+      <span class="big-action-ico">🗒️</span>
+      <span><b>إرسال القائمة كلها</b><small>صورة واحدة فيها كل الأصناف والأرباح</small></span>
+    </button>
+    <button class="big-action" id="btnShotItem">
+      <span class="big-action-ico">🏷️</span>
+      <span><b>إرسال صنف واحد</b><small>اختار الصنف وتطلع صورة بكارت الصنف</small></span>
+    </button>
+    <div id="itemPicker" class="picker" hidden></div>
+  </div>
+</div>
+
+<!-- ===== نافذة المزيد ===== -->
+<div class="sheet" id="moreSheet" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2>المزيد</h2>
+    <button class="icon-btn" data-close-sheet>×</button>
+  </div>
+  <div class="sheet-body">
+    <button class="big-action" id="btnAddFromMore">
+      <span class="big-action-ico">＋</span>
+      <span><b>إضافة صنف جديد</b><small>اكتب بيانات الصنف وأسعاره</small></span>
+    </button>
+    <button class="big-action" id="btnBackup">
+      <span class="big-action-ico">💾</span>
+      <span><b>نسخة احتياطية (ملف JSON)</b><small>كل بياناتك في ملف صغير تقدر ترجعه في أي وقت</small></span>
+    </button>
+    <button class="big-action" id="btnRestore">
+      <span class="big-action-ico">↩️</span>
+      <span><b>استرجاع نسخة احتياطية</b><small>يرجع البيانات من ملف JSON</small></span>
+    </button>
+    <input id="jsonInput" type="file" accept=".json" hidden>
+    <p class="hint">البيانات محفوظة على تليفونك بس (في المتصفح). لو مسحت بيانات المتصفح هتتمسح، فخد نسخة احتياطية كل فترة.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- مكان بيتحط فيه الكارت اللي بنصوره (مخفي عن الشاشة) -->
+<div id="shareStage" class="share-stage" aria-hidden="true"></div>
+
+<!-- المكتبات: إكسيل + تصوير الشاشة -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<!-- برمجة التطبيق -->
+<script>
+/* ============================================================
+   جدول أسعار جملة أونلاين — البرمجة (app.js)
+   ============================================================
+   إيه اللي بيحصل في الملف ده؟
+   1) البيانات: بتتحفظ في localStorage جوه المتصفح (مفيش سيرفر).
+   2) الشاشة: عرض الأصناف + البحث + الأقسام.
+   3) الحسابات: ربح الكرتونة والقطعة ونسبة الربح.
+   4) الإضافة والتعديل والحذف.
+   5) إكسيل: تصدير واستيراد ملف .xlsx.
+   6) المشاركة: سكرين شوت / القائمة / صنف واحد (Web Share API).
+   ============================================================ */
+
+/* ---------- ١) البيانات والتخزين ---------- */
+
+const STORE_KEY = 'gumla_prices_v1';   // اسم الخانة اللي بنحفظ فيها في المتصفح
+
+// الأصناف اللي بدأنا بيها من صورة القائمة اللي بعتها محمود.
+// ملاحظة مهمة: أسعار الشراء في الصورة مش واضحة، فسايبينها فاضية (null)
+// لحد ما تتأكد. البرنامج بيحسب الربح بس لما سعر الشراء موجود.
+const SEED_ITEMS = [
+  { name:'عبوة بسمة ملون فاخر ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:230, sellPiece:52 },
+  { name:'عبوة بسمة ملون بالتقليد ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:260, sellPiece:50 },
+  { name:'عبوة بسمة الأسمر ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:940, sellPiece:94 },
+  { name:'عبوة بسمة زيرو ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:861, sellPiece:48 },
+  { name:'عبوة بسمة غزارة ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:670, sellPiece:35 }
+];
+
+// حالة التطبيق (كل حاجة بتتحكم في الشاشة)
+const state = {
+  items: [],          // الأصناف
+  query: '',          // كلمة البحث
+  section: 'all',     // القسم المختار
+  sort: 'section'     // الترتيب
+};
+
+// قراءة البيانات من المتصفح. أول مرة بتحط الأصناف اللي من الصورة.
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      state.items = Array.isArray(data) ? data : (data.items || []);
+      return;
+    }
+  }catch(e){ console.warn('مشكلة في قراءة البيانات', e); }
+  state.items = SEED_ITEMS.map(it => ({ id: uid(), createdAt: Date.now(), ...it }));
+  saveData();
+}
+
+// حفظ البيانات في المتصفح
+function saveData(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.items));
+  }catch(e){
+    toast('المتصفح مش قادر يحفظ — المساحة مليانة');
+  }
+}
+
+/* ---------- أدوات صغيرة ---------- */
+
+// رقم عشوائي بسيط لكل صنف (معرّف)
+function uid(){
+  return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+
+// تنسيق الأرقام: ١٢٣٤.٥ -> 1,234.5
+function fmt(n){
+  if(n === null || n === undefined || n === '' || isNaN(n)) return '—';
+  const v = Number(n);
+  const s = v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return s;
+}
+
+// تحويل خانة فاضية لـ null ورقم لنumber
+function num(v){
+  if(v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+
+// تنظيف النص العربي للبحث (شيل التشكيل وتوحيد الحروف)
+function norm(t){
+  return String(t || '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')  // التشكيل والتطويل
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))  // أرقام عربية -> إنجليزية
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+// حساب أرباح صنف واحد
+function calc(it){
+  const pack = num(it.pack);
+  const buyC = num(it.buyCarton), buyP = num(it.buyPiece);
+  const sellC = num(it.sellCarton), sellP = num(it.sellPiece);
+
+  const cartonProfit = (buyC !== null && sellC !== null) ? (sellC - buyC) : null;
+  const pieceProfit  = (buyP !== null && sellP !== null) ? (sellP - buyP) : null;
+  const margin = (cartonProfit !== null && sellC) ? (cartonProfit / sellC * 100) : null;
+  // ربح الكرتونة لو اتباعت قطع (محتاج عدد الوحدات + ربح القطعة)
+  const cartonAsPieces = (pack && pieceProfit !== null) ? pack * pieceProfit : null;
+  // لو مفيش سعر شراء للكرتونة بس فيه عدد الوحدات وسعر شراء القطعة، نقدر نحسبها
+  const buyCartonFromPiece = (buyC === null && pack && buyP !== null) ? pack * buyP : null;
+  const cartonProfitAlt = (buyCartonFromPiece !== null && sellC !== null) ? (sellC - buyCartonFromPiece) : null;
+
+  return { pack, buyC, buyP, sellC, sellP, cartonProfit, pieceProfit, margin, cartonAsPieces, cartonProfitAlt };
+}
+
+// إجمالي الأرباح لكل الأصناف
+function totals(){
+  let carton = 0, piece = 0, sellSum = 0, profitSum = 0, missing = 0, counted = 0;
+  state.items.forEach(it => {
+    const c = calc(it);
+    if(c.cartonProfit !== null){ carton += c.cartonProfit; profitSum += c.cartonProfit; sellSum += c.sellC; counted++; }
+    if(c.pieceProfit !== null){ piece += c.pieceProfit; }
+    if(c.cartonProfit === null && c.pieceProfit === null) missing++;
+  });
+  const margin = sellSum > 0 ? (profitSum / sellSum * 100) : null;
+  return { carton, piece, margin, missing, counted };
+}
+
+/* ---------- ٢) الشاشة ---------- */
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+// عرض الأرقام اللي فوق (عدد الأصناف + الأرباح)
+function renderKpis(){
+  const t = totals();
+  $('#kpiItems').textContent = state.items.length;
+  $('#kpiProfit').textContent = fmt(t.carton);
+  $('#kpiPieceProfit').textContent = fmt(t.piece);
+  $('#kpiMargin').textContent = t.margin === null ? '—' : fmt(Math.round(t.margin)) + '٪';
+}
+
+// أزرار الأقسام
+function renderChips(){
+  const sections = ['all', ...new Set(state.items.map(i => (i.section || '').trim()).filter(Boolean))];
+  $('#chips').innerHTML = sections.map(s => {
+    const label = s === 'all' ? 'الكل' : s;
+    const active = state.section === s ? ' is-active' : '';
+    return `<button class="chip${active}" data-section="${escapeAttr(s)}">${escapeHtml(label)}</button>`;
+  }).join('');
+}
+
+// تصفية حسب البحث والقسم
+function visibleItems(){
+  const q = norm(state.query);
+  let list = state.items.filter(it => {
+    if(state.section !== 'all' && (it.section || '').trim() !== state.section) return false;
+    if(!q) return true;
+    return norm(it.name).includes(q) || norm(it.section).includes(q);
+  });
+
+  const profitOf = it => { const c = calc(it); return c.cartonProfit === null ? -Infinity : c.cartonProfit; };
+  if(state.sort === 'name') list.sort((a,b) => String(a.name).localeCompare(String(b.name), 'ar'));
+  else if(state.sort === 'profit') list.sort((a,b) => profitOf(b) - profitOf(a));
+  else if(state.sort === 'new') list.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  else list.sort((a,b) => String(a.section||'').localeCompare(String(b.section||''), 'ar'));
+  return list;
+}
+
+// كارت صنف واحد في الجدول
+function itemCard(it){
+  const c = calc(it);
+  const packTxt = c.pack ? `${c.pack} / كرتونة` : 'عدد الوحدات: —';
+  const profitPill = c.cartonProfit === null
+    ? `<span class="pill none">سجّل سعر الشراء عشان يظهر الربح</span>`
+    : `<span class="pill ${c.cartonProfit >= 0 ? 'good' : 'bad'}">ربح الكرتونة ${fmt(c.cartonProfit)}</span>`;
+  const piecePill = c.pieceProfit === null
+    ? ''
+    : `<span class="pill ${c.pieceProfit >= 0 ? 'good' : 'bad'}">ربح القطعة ${fmt(c.pieceProfit)}</span>`;
+  const marginPill = c.margin === null ? '' : `<span class="pill">النسبة ${fmt(Math.round(c.margin))}٪</span>`;
+
+  return `
+  <article class="card" data-id="${it.id}">
+    <div class="card-top">
+      <div class="card-name">${escapeHtml(it.name)}</div>
+      <div class="card-pack">${escapeHtml(packTxt)}</div>
+    </div>
+    <div class="prices">
+      <div class="price-box buy">
+        <div class="pb-title">شراء</div>
+        <div class="pb-row"><span>كرتونة</span><b>${fmt(c.buyC)}</b></div>
+        <div class="pb-row"><span>قطعة</span><b>${fmt(c.buyP)}</b></div>
+      </div>
+      <div class="price-box sell">
+        <div class="pb-title">بيع</div>
+        <div class="pb-row"><span>كرتونة</span><b>${fmt(c.sellC)}</b></div>
+        <div class="pb-row"><span>قطعة</span><b>${fmt(c.sellP)}</b></div>
+      </div>
+    </div>
+    <div class="profit-line">${profitPill}${piecePill}${marginPill}</div>
+    <div class="card-actions">
+      <button class="primary" data-edit="${it.id}">تعديل</button>
+      <button data-share-item="${it.id}">مشاركة</button>
+      <button class="danger" data-del="${it.id}">حذف</button>
+    </div>
+  </article>`;
+}
+
+// عرض الجدول
+function renderList(){
+  const list = visibleItems();
+  const wrap = $('#listWrap');
+  $('#listCount').textContent = `${list.length} صنف`;
+  $('#emptyState').hidden = state.items.length > 0;
+
+  if(!list.length){
+    wrap.innerHTML = state.items.length
+      ? `<div class="empty"><div class="empty-icon">🔍</div><h2>مفيش نتيجة</h2><p>جرّب كلمة تانية في البحث.</p></div>`
+      : '';
+    return;
+  }
+
+  // لو الترتيب بالقسم: نعرض عنوان لكل قسم
+  if(state.sort === 'section' && state.section === 'all'){
+    const groups = new Map();
+    list.forEach(it => {
+      const key = (it.section || 'بدون قسم').trim() || 'بدون قسم';
+      if(!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(it);
+    });
+    wrap.innerHTML = Array.from(groups.entries()).map(([sec, items]) =>
+      `<div class="section-head">${escapeHtml(sec)}</div>` + items.map(itemCard).join('')
+    ).join('');
+  }else{
+    wrap.innerHTML = list.map(itemCard).join('');
+  }
+}
+
+// شاشة الأرباح
+function renderProfit(){
+  const t = totals();
+  $('#profitCarton').textContent = fmt(t.carton);
+  $('#profitPiece').textContent = fmt(t.piece);
+  $('#profitMargin').textContent = t.margin === null ? '—' : fmt(Math.round(t.margin)) + '٪';
+
+  // ربح الكرتونة لو اتباعت قطع
+  let asPieces = 0;
+  state.items.forEach(it => { const c = calc(it); if(c.cartonAsPieces !== null) asPieces += c.cartonAsPieces; });
+  $('#profitCartonAsPieces').textContent = fmt(asPieces);
+
+  const warn = $('#profitWarning');
+  if(t.missing > 0){
+    warn.hidden = false;
+    warn.innerHTML = `في <b>${t.missing}</b> صنف ناقص سعر الشراء، فمش داخلين في حساب الربح. اضغط على الصنف وكمّل سعر الشراء.`;
+  }else{
+    warn.hidden = true;
+  }
+
+  $('#profitList').innerHTML = state.items.map(it => {
+    const c = calc(it);
+    const carton = c.cartonProfit === null ? '—' : fmt(c.cartonProfit);
+    const piece = c.pieceProfit === null ? '—' : fmt(c.pieceProfit);
+    const m = c.margin === null ? '—' : fmt(Math.round(c.margin)) + '٪';
+    return `
+    <article class="card">
+      <div class="card-top">
+        <div class="card-name">${escapeHtml(it.name)}</div>
+        <div class="card-pack">${c.pack ? c.pack + ' / كرتونة' : '—'}</div>
+      </div>
+      <div class="profit-line">
+        <span class="pill ${c.cartonProfit !== null && c.cartonProfit < 0 ? 'bad' : c.cartonProfit === null ? 'none' : 'good'}">ربح الكرتونة ${carton}</span>
+        <span class="pill">ربح القطعة ${piece}</span>
+        <span class="pill">النسبة ${m}</span>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// رسم كل حاجة
+function renderAll(){
+  renderChips();
+  renderList();
+  renderProfit();
+  renderKpis();
+  fillSectionsList();
+}
+
+// قائمة الأقسام في نموذج الإضافة
+function fillSectionsList(){
+  const secs = [...new Set(state.items.map(i => (i.section||'').trim()).filter(Boolean))];
+  $('#sectionsList').innerHTML = secs.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+}
+
+/* ---------- أدوات حماية النص ---------- */
+function escapeHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escapeAttr(s){ return escapeHtml(s); }
+
+/* ---------- ٣) الأرباح في نموذج الإضافة (معاينة فورية) ---------- */
+function updateLivePreview(){
+  const it = {
+    pack: $('#f-pack').value,
+    buyCarton: $('#f-buyCarton').value,
+    buyPiece: $('#f-buyPiece').value,
+    sellCarton: $('#f-sellCarton').value,
+    sellPiece: $('#f-sellPiece').value
+  };
+  const c = calc(it);
+  const parts = [];
+  if(c.cartonProfit !== null) parts.push(`ربح الكرتونة: <b>${fmt(c.cartonProfit)}</b>`);
+  if(c.pieceProfit !== null) parts.push(`ربح القطعة: <b>${fmt(c.pieceProfit)}</b>`);
+  if(c.margin !== null) parts.push(`نسبة الربح: <b>${fmt(Math.round(c.margin))}٪</b>`);
+  if(c.cartonAsPieces !== null) parts.push(`لو الكرتونة اتباعت قطع: <b>${fmt(c.cartonAsPieces)}</b>`);
+  $('#livePreview').innerHTML = parts.length ? parts.join(' · ') : 'اكتب أسعار الشراء والبيع عشان يظهر الربح هنا.';
+}
+
+/* ---------- ٤) الإضافة والتعديل والحذف ---------- */
+
+// فتح نافذة إضافة صنف جديد
+function openAdd(){
+  $('#sheetTitle').textContent = 'إضافة صنف';
+  $('#itemForm').reset();
+  $('#f-id').value = '';
+  $('#btnDelete').hidden = true;
+  updateLivePreview();
+  openSheet('#itemSheet');
+  setTimeout(() => $('#f-name').focus(), 220);
+}
+
+// فتح نافذة تعديل صنف موجود
+function openEdit(id){
+  const it = state.items.find(i => i.id === id);
+  if(!it) return;
+  $('#sheetTitle').textContent = 'تعديل صنف';
+  $('#f-id').value = it.id;
+  $('#f-name').value = it.name || '';
+  $('#f-section').value = it.section || '';
+  $('#f-pack').value = it.pack ?? '';
+  $('#f-buyCarton').value = it.buyCarton ?? '';
+  $('#f-buyPiece').value = it.buyPiece ?? '';
+  $('#f-sellCarton').value = it.sellCarton ?? '';
+  $('#f-sellPiece').value = it.sellPiece ?? '';
+  $('#btnDelete').hidden = false;
+  updateLivePreview();
+  openSheet('#itemSheet');
+}
+
+// حفظ الصنف (جديد أو تعديل)
+function saveItem(e){
+  e.preventDefault();
+  const id = $('#f-id').value;
+  const data = {
+    name: $('#f-name').value.trim(),
+    section: $('#f-section').value.trim(),
+    pack: num($('#f-pack').value),
+    buyCarton: num($('#f-buyCarton').value),
+    buyPiece: num($('#f-buyPiece').value),
+    sellCarton: num($('#f-sellCarton').value),
+    sellPiece: num($('#f-sellPiece').value)
+  };
+  if(!data.name){ toast('اكتب اسم الصنف'); return; }
+
+  if(id){
+    const i = state.items.findIndex(x => x.id === id);
+    if(i > -1) state.items[i] = { ...state.items[i], ...data };
+    toast('تم تعديل الصنف');
+  }else{
+    state.items.unshift({ id: uid(), createdAt: Date.now(), ...data });
+    toast('تمت إضافة الصنف');
+  }
+  saveData();
+  closeSheets();
+  renderAll();
+}
+
+// حذف صنف
+function deleteItem(id){
+  const it = state.items.find(i => i.id === id);
+  if(!it) return;
+  if(!confirm(`تحذف «${it.name}» من الجدول؟`)) return;
+  state.items = state.items.filter(i => i.id !== id);
+  saveData();
+  closeSheets();
+  renderAll();
+  toast('تم الحذف');
+}
+
+/* ---------- النوافذ (Sheets) ---------- */
+
+// فتح نافذة من تحت
+function openSheet(sel){
+  closeSheets(true);
+  $('#backdrop').hidden = false;
+  const el = $(sel);
+  el.hidden = false;
+  el.scrollTop = 0;
+}
+
+// قفل كل النوافذ
+function closeSheets(keepBackdrop){
+  ['#itemSheet','#excelSheet','#shareSheet','#moreSheet'].forEach(s => { const el = $(s); if(el) el.hidden = true; });
+  $('#itemPicker').hidden = true;
+  if(!keepBackdrop) $('#backdrop').hidden = true;
+}
+
+// رسالة قصيرة تحت
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* ---------- ٥) إكسيل: تصدير واستيراد ---------- */
+
+// أسماء الأعمدة بالظبط زي الورقة اللي عند محمود + أعمدة الربح
+const XLSX_HEADERS = [
+  'اسم الصنف',
+  'القسم',
+  'عدد الوحدات داخل الكرتونة',
+  'سعر الكرتونة (شراء)',
+  'سعر القطعة (شراء)',
+  'سعر الكرتونة (بيع)',
+  'سعر القطعة (بيع)',
+  'ربح الكرتونة',
+  'ربح القطعة',
+  'نسبة الربح %'
+];
+
+// تصدير الجدول كله لملف إكسيل
+function exportExcel(){
+  if(!window.XLSX){ toast('مكتبة إكسيل مش محمّلة — اتأكد من النت'); return; }
+  if(!state.items.length){ toast('الجدول فاضي'); return; }
+
+  const rows = state.items.map(it => {
+    const c = calc(it);
+    return [
+      it.name,
+      it.section || '',
+      c.pack ?? '',
+      c.buyC ?? '',
+      c.buyP ?? '',
+      c.sellC ?? '',
+      c.sellP ?? '',
+      c.cartonProfit === null ? '' : Number(c.cartonProfit.toFixed(2)),
+      c.pieceProfit === null ? '' : Number(c.pieceProfit.toFixed(2)),
+      c.margin === null ? '' : Number(c.margin.toFixed(1))
+    ];
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet([XLSX_HEADERS, ...rows]);
+  ws['!cols'] = [{wch:32},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'أسعار الجملة');
+  const d = new Date();
+  const name = 'جدول-اسعار-جملة-' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '.xlsx';
+  XLSX.writeFile(wb, name);
+  closeSheets();
+  toast('تم تنزيل ملف الإكسيل');
+}
+
+// معرفة العمود من عنوانه (بيقبل كذا صيغة)
+function pickColumn(headers, test){
+  for(let i=0;i<headers.length;i++){
+    if(test(norm(headers[i]))) return i;
+  }
+  return -1;
+}
+
+// استيراد ملف إكسيل
+function importExcel(file){
+  if(!window.XLSX){ toast('مكتبة إكسيل مش محمّلة — اتأكد من النت'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type:'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header:1, blankrows:false });
+      if(!aoa.length){ toast('الملف فاضي'); return; }
+
+      const headers = aoa[0].map(h => String(h ?? ''));
+      const col = {
+        name: pickColumn(headers, h => h.includes('اسم') || h === 'الصنف'),
+        section: pickColumn(headers, h => h.includes('قسم')),
+        pack: pickColumn(headers, h => h.includes('عدد') || h.includes('وحدات')),
+        buyCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('شر')),
+        buyPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('شر')),
+        sellCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('بيع')),
+        sellPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('بيع'))
+      };
+
+      if(col.name === -1){
+        toast('مش لاقي عمود «اسم الصنف» في الملف');
+        return;
+      }
+
+      const imported = [];
+      for(let r=1;r<aoa.length;r++){
+        const row = aoa[r];
+        if(!row || !row[col.name]) continue;
+        const get = i => (i > -1 ? row[i] : '');
+        imported.push({
+          id: uid(),
+          createdAt: Date.now(),
+          name: String(get(col.name)).trim(),
+          section: String(get(col.section) || '').trim(),
+          pack: num(get(col.pack)),
+          buyCarton: num(get(col.buyCarton)),
+          buyPiece: num(get(col.buyPiece)),
+          sellCarton: num(get(col.sellCarton)),
+          sellPiece: num(get(col.sellPiece))
+        });
+      }
+
+      if(!imported.length){ toast('مفيش صفوف فيها أسماء'); return; }
+
+      const replace = state.items.length
+        ? confirm('الملف فيه ' + imported.length + ' صنف.\n\nموافق = استبدال الجدول بالكامل\nإلغاء = إضافة الأصناف الجديدة جنب القديمة')
+        : true;
+
+      state.items = replace ? imported : [...imported, ...state.items];
+      saveData();
+      renderAll();
+      closeSheets();
+      toast('تم استيراد ' + imported.length + ' صنف');
+    }catch(err){
+      console.error(err);
+      toast('الملف مش مقروء — اتأكد إنه ملف إكسيل سليم');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// نسخة احتياطية JSON
+function backupJson(){
+  const blob = new Blob([JSON.stringify(state.items, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نسخة-احتياطية-جدول-الجملة.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('تم تنزيل النسخة الاحتياطية');
+}
+
+// استرجاع نسخة JSON
+function restoreJson(file){
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!Array.isArray(data)) throw new Error('bad');
+      if(!confirm('الملف فيه ' + data.length + ' صنف. نستبدل الجدول الحالي؟')) return;
+      state.items = data.map(it => ({ id: it.id || uid(), createdAt: it.createdAt || Date.now(), ...it }));
+      saveData();
+      renderAll();
+      closeSheets();
+      toast('تم استرجاع البيانات');
+    }catch(e){ toast('الملف مش نسخة احتياطية صحيحة'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- ٦) المشاركة والصور ---------- */
+
+// تحويل عنصر HTML لصورة وإرسالها (أو تنزيلها لو المشاركة مش متاحة)
+async function shareElement(el, filename, title){
+  if(!window.html2canvas){ toast('مكتبة التصوير مش محمّلة — اتأكد من النت'); return; }
+  try{
+    const canvas = await html2canvas(el, { scale:2, backgroundColor:'#ffffff', logging:false, useCORS:true });
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if(!blob){ toast('مش قادر أعمل الصورة'); return; }
+    const file = new File([blob], filename, { type:'image/png' });
+
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      try{
+        await navigator.share({ files:[file], title: title || 'جدول أسعار جملة أونلاين' });
+        return;
+      }catch(err){
+        if(err && err.name === 'AbortError') return;   // المستخدم قفل المشاركة
+      }
+    }
+    // لو المشاركة مش متاحة: ننزّل الصورة
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('المشاركة مش متاحة هنا — الصورة اتنزلت في التنزيلات');
+  }catch(e){
+    console.error(e);
+    toast('حصلت مشكلة في تصوير الشاشة');
+  }
+}
+
+// صورة القائمة كلها
+function buildListShot(){
+  const items = visibleItems();
+  const t = totals();
+  const rows = items.slice(0, 60).map(it => {
+    const c = calc(it);
+    const price = c.sellC === null ? '—' : fmt(c.sellC);
+    const piece = c.sellP === null ? '' : ' · قطعة ' + fmt(c.sellP);
+    const pr = c.cartonProfit === null ? '' : ' (ربح ' + fmt(c.cartonProfit) + ')';
+    return '<div class="shot-row"><span class="n">' + escapeHtml(it.name) + '</span><span>' + price + piece + pr + '</span></div>';
+  }).join('');
+
+  const more = items.length > 60 ? '<div class="shot-row"><span class="n">… وفي ' + (items.length - 60) + ' صنف كمان</span><span></span></div>' : '';
+
+  return '<div class="shot">' +
+    '<div class="shot-head"><div><div class="shot-title">جدول أسعار جملة أونلاين</div>' +
+    '<div class="shot-sub">' + new Date().toLocaleDateString('ar-EG') + ' · ' + items.length + ' صنف</div></div>' +
+    '<div class="shot-sub">سعر الكرتونة (بيع)</div></div>' +
+    rows + more +
+    '<div class="shot-total">إجمالي ربح الكرتونة: ' + fmt(t.carton) + '<br>إجمالي ربح القطعة: ' + fmt(t.piece) +
+    (t.margin === null ? '' : '<br>متوسط نسبة الربح: ' + fmt(Math.round(t.margin)) + '٪') + '</div>' +
+    '<div class="shot-foot">اتعمل من تطبيق جدول أسعار جملة أونلاين</div></div>';
+}
+
+// صورة صنف واحد
+function buildItemShot(it){
+  const c = calc(it);
+  return '<div class="shot">' +
+    '<div class="shot-head"><div><div class="shot-title">جدول أسعار جملة أونلاين</div>' +
+    '<div class="shot-sub">' + new Date().toLocaleDateString('ar-EG') + '</div></div></div>' +
+    '<div class="shot-item-name">' + escapeHtml(it.name) + '</div>' +
+    '<div class="shot-item-pack">' + (it.section ? escapeHtml(it.section) + ' · ' : '') + 'عدد الوحدات داخل الكرتونة: ' + (c.pack ? c.pack : '—') + '</div>' +
+    '<div class="shot-grid">' +
+      '<div class="shot-cell buy">شراء كرتونة<b>' + fmt(c.buyC) + '</b></div>' +
+      '<div class="shot-cell sell">بيع كرتونة<b>' + fmt(c.sellC) + '</b></div>' +
+      '<div class="shot-cell buy">شراء قطعة<b>' + fmt(c.buyP) + '</b></div>' +
+      '<div class="shot-cell sell">بيع قطعة<b>' + fmt(c.sellP) + '</b></div>' +
+    '</div>' +
+    '<div class="shot-total">ربح الكرتونة: ' + (c.cartonProfit === null ? '—' : fmt(c.cartonProfit)) + '<br>ربح القطعة: ' + (c.pieceProfit === null ? '—' : fmt(c.pieceProfit)) +
+    (c.margin === null ? '' : '<br>نسبة الربح: ' + fmt(Math.round(c.margin)) + '٪') + '</div>' +
+    '<div class="shot-foot">اتعمل من تطبيق جدول أسعار جملة أونلاين</div></div>';
+}
+
+// تصوير أي كارت جاهز
+async function shootHtml(html, filename, title){
+  const stage = $('#shareStage');
+  stage.innerHTML = html;
+  const el = stage.firstElementChild;
+  await new Promise(r => setTimeout(r, 60));   // لحظة عشان الخطوط تتحمل
+  await shareElement(el, filename, title);
+  stage.innerHTML = '';
+}
+
+// سكرين شوت للشاشة الحالية
+function shootScreen(){
+  closeSheets();
+  setTimeout(() => shareElement($('#app'), 'جدول-الجملة-' + Date.now() + '.png', 'جدول أسعار جملة أونلاين'), 260);
+}
+
+/* ---------- ٧) ربط الأزرار (Events) ---------- */
+
+function bindEvents(){
+  // البحث
+  $('#searchInput').addEventListener('input', e => {
+    state.query = e.target.value;
+    $('#searchClear').hidden = !state.query;
+    renderList();
+  });
+  $('#searchClear').addEventListener('click', () => {
+    state.query = ''; $('#searchInput').value = ''; $('#searchClear').hidden = true; renderList();
+  });
+
+  // الأقسام
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if(!b) return;
+    state.section = b.dataset.section;
+    renderChips(); renderList();
+  });
+
+  // الترتيب
+  $('#sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderList(); });
+
+  // أزرار الكروت والنوافذ
+  document.addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-del]');
+    const shareItem = e.target.closest('[data-share-item]');
+    const addBtn = e.target.closest('[data-open-add]');
+    const imp = e.target.closest('[data-import]');
+    const closeBtn = e.target.closest('[data-close-sheet]');
+    const sheetBtn = e.target.closest('[data-sheet]');
+    const screenBtn = e.target.closest('[data-screen]');
+
+    if(edit) openEdit(edit.dataset.edit);
+    if(del) deleteItem(del.dataset.del);
+    if(shareItem){
+      const it = state.items.find(i => i.id === shareItem.dataset.shareItem);
+      if(it) shootHtml(buildItemShot(it), 'صنف-' + it.name + '.png', it.name);
+    }
+    if(addBtn){ closeSheets(); openAdd(); }
+    if(imp){ closeSheets(); $('#fileInput').click(); }
+    if(closeBtn) closeSheets();
+    if(sheetBtn) openSheet(sheetBtn.dataset.sheet === 'excel' ? '#excelSheet' : '#shareSheet');
+    if(screenBtn){
+      $$('.tab').forEach(t => t.classList.toggle('is-active', t === screenBtn));
+      $$('.screen').forEach(s => s.classList.toggle('is-active', s.id === 'screen-' + screenBtn.dataset.screen));
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+  });
+
+  // نموذج الصنف
+  $('#itemForm').addEventListener('submit', saveItem);
+  ['#f-pack','#f-buyCarton','#f-buyPiece','#f-sellCarton','#f-sellPiece'].forEach(s => {
+    $(s).addEventListener('input', updateLivePreview);
+  });
+  $('#btnDelete').addEventListener('click', () => deleteItem($('#f-id').value));
+
+  // المزيد
+  $('#btnMenu').addEventListener('click', () => openSheet('#moreSheet'));
+  $('#btnAddFromMore').addEventListener('click', () => { closeSheets(); openAdd(); });
+  $('#btnBackup').addEventListener('click', backupJson);
+  $('#btnRestore').addEventListener('click', () => $('#jsonInput').click());
+  $('#jsonInput').addEventListener('change', e => { if(e.target.files[0]) restoreJson(e.target.files[0]); e.target.value=''; });
+
+  // إكسيل
+  $('#btnExport').addEventListener('click', exportExcel);
+  $('#btnImport').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => { if(e.target.files[0]) importExcel(e.target.files[0]); e.target.value=''; });
+
+  // المشاركة
+  $('#btnShotScreen').addEventListener('click', shootScreen);
+  $('#btnShotList').addEventListener('click', () => { closeSheets(); setTimeout(() => shootHtml(buildListShot(), 'قائمة-الجملة-' + Date.now() + '.png', 'قائمة أسعار الجملة'), 260); });
+  $('#btnShotItem').addEventListener('click', () => {
+    const picker = $('#itemPicker');
+    if(picker.hidden){
+      picker.hidden = false;
+      picker.innerHTML = state.items.map(it => '<button data-pick="' + it.id + '">' + escapeHtml(it.name) + '</button>').join('') || '<button disabled>مفيش أصناف</button>';
+    }else{ picker.hidden = true; }
+  });
+  $('#itemPicker').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]');
+    if(!b) return;
+    const it = state.items.find(i => i.id === b.dataset.pick);
+    closeSheets();
+    setTimeout(() => shootHtml(buildItemShot(it), 'صنف-' + it.name + '.png', it.name), 260);
+  });
+
+  // خلفية النافذة تقفلها
+  $('#backdrop').addEventListener('click', () => closeSheets());
+
+  // زر الإضافة العائم
+  $('#fab').addEventListener('click', openAdd);
+}
+
+/* ---------- ٨) بدء التطبيق ---------- */
+
+loadData();
+bindEvents();
+renderAll();
+
+</script>
+</body>
+</html>
