@@ -377,6 +377,44 @@ p{margin:0}
   .brand-text h1{font-size:18px}
 }
 
+/* ---------- تاريخ الإضافة وسجل الأسعار ---------- */
+.last-edit{
+  margin-top:8px;font-size:11.5px;color:#cdeee7;text-align:center;
+  background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;
+}
+.card-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:6px;font-size:11px;color:var(--muted);
+}
+.card-meta > span{line-height:1.5}
+.meta-btn{
+  flex:0 0 auto;border:0;background:var(--brand-soft);color:var(--brand);
+  border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;
+}
+.item-meta{
+  font-size:11.5px;color:var(--muted);background:#f4f7f6;border-radius:12px;
+  padding:8px 10px;line-height:1.6;margin:0;
+}
+.check-field{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+  background:#f8faf9;border:1px solid var(--line);border-radius:13px;padding:11px 12px;
+}
+.check-field input{width:20px;height:20px;accent-color:var(--brand)}
+.hist-list{display:flex;flex-direction:column;gap:9px}
+.hist-row{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.hist-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.hist-date{font-size:11px;color:var(--muted);font-weight:700}
+.hist-vals{display:flex;align-items:center;gap:7px;margin:7px 0 8px;font-size:13.5px;font-weight:800}
+.hist-old{color:#b91c1c}
+.hist-arrow{color:var(--muted);font-weight:700}
+.hist-new{color:var(--good)}
+.hist-kind{font-size:10.5px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px}
+.hist-btn{
+  width:100%;border:0;background:var(--brand-soft);color:var(--brand);
+  border-radius:11px;padding:8px;font-size:12.5px;font-weight:800;
+}
+.hist-btn:disabled{background:#f1f4f3;color:#93a5a0}
+
 </style>
 </head>
 <body>
@@ -414,6 +452,9 @@ p{margin:0}
         <span>نسبة الربح</span>
       </div>
     </div>
+
+    <!-- خانة «آخر تعديل»: أحدث تغيير حصل على أي صنف -->
+    <div class="last-edit" id="lastEdit">آخر تعديل: —</div>
 
     <!-- خانة البحث -->
     <div class="search">
@@ -535,6 +576,7 @@ p{margin:0}
   </div>
   <form id="itemForm" class="sheet-body" autocomplete="off">
     <input type="hidden" id="f-id">
+    <p class="item-meta" id="itemMeta" hidden></p>
     <label class="field">
       <span>اسم الصنف</span>
       <input id="f-name" type="text" required placeholder="مثال: عبوة بسمة ملون فاخر ٥٠ جم">
@@ -610,8 +652,28 @@ p{margin:0}
       <span>تصدير شركة واحدة بس</span>
       <select id="exportCompany" class="plain-select"></select>
     </label>
+    <label class="check-field">
+      <input type="checkbox" id="expHistory">
+      <span>مع سجل الأسعار (شيت تاني فيه كل التغييرات)</span>
+    </label>
     <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
     <p class="hint">أعمدة الملف: اسم الصنف · الشركة · عدد الوحدات داخل الكرتونة · سعر الكرتونة (شراء) · سعر القطعة (شراء) · سعر الكرتونة (بيع) · سعر القطعة (بيع)</p>
+  </div>
+</div>
+
+<!-- ===== نافذة سجل الأسعار ===== -->
+<div class="sheet" id="historySheet" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2 id="historyTitle">سجل الأسعار</h2>
+    <button class="icon-btn" data-close-sheet>×</button>
+  </div>
+  <div class="sheet-body">
+    <p class="hint">كل تغيير في الأسعار أو عدد الوحدات بيتسجل هنا بتاريخه. دوس «رجّع القيمة القديمة» عشان ترجّعها — والرجوع نفسه بيتسجل كحركة جديدة.</p>
+    <div id="historyList" class="hist-list"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close-sheet>إغلاق</button>
+    </div>
   </div>
 </div>
 
@@ -684,11 +746,17 @@ p{margin:0}
    4) الإضافة والتعديل والحذف.
    5) إكسيل: تصدير واستيراد ملف .xlsx.
    6) المشاركة: سكرين شوت / القائمة / صنف واحد (Web Share API).
+   7) سجل الأسعار: كل تغيير في الأسعار أو عدد الوحدات بيتسجل بالتاريخ،
+      وتقدر ترجّع أي قيمة قديمة بضغطة.
    ============================================================ */
 
 /* ---------- ١) البيانات والتخزين ---------- */
 
-const STORE_KEY = 'gumla_prices_v1';   // اسم الخانة اللي بنحفظ فيها في المتصفح
+// اسم الخانة اللي بنحفظ فيها في المتصفح.
+// النسخة ٢ فيها سجل الأسعار وتاريخ الإضافة. النسخة ١ القديمة بتترقّى لوحدها
+// أول مرة (بنقرا بياناتها ونحوّلها للنسخة ٢ من غير ما نمسحها — بتفضل كنسخة احتياطية).
+const STORE_KEY = 'gumla_prices_v2';
+const OLD_STORE_KEY = 'gumla_prices_v1';
 
 // الأصناف اللي بدأنا بيها من صورة القائمة اللي بعتها محمود.
 // ملاحظة مهمة: أسعار الشراء في الصورة مش واضحة، فسايبينها فاضية (null)
@@ -713,6 +781,22 @@ const state = {
 function loadData(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
+    // ترقية من النسخة ١: بناخد الأصناف زي ما هي ونضيف لها سجل فاضي وتاريخ تعديل.
+    if(!raw){
+      const oldRaw = localStorage.getItem(OLD_STORE_KEY);
+      if(oldRaw){
+        const oldData = JSON.parse(oldRaw);
+        const oldItems = Array.isArray(oldData) ? oldData : (oldData.items || []);
+        state.items = oldItems.map(it => ({
+          ...it,
+          createdAt: it.createdAt || Date.now(),
+          updatedAt: it.updatedAt || it.createdAt || Date.now(),
+          history: Array.isArray(it.history) ? it.history : []
+        }));
+        saveData();
+        return;
+      }
+    }
     if(raw){
       const data = JSON.parse(raw);
       state.items = Array.isArray(data) ? data : (data.items || []);
@@ -751,6 +835,27 @@ function fmt(n){
   const v = Number(n);
   const s = v.toLocaleString('en-US', { maximumFractionDigits: 2 });
   return s;
+}
+
+// تاريخ ووقت مقروء بالعربي: ٢٧‏/١٢‏/٢٠٢٦، ٨:٣٤ م
+function fmtDate(ts){
+  if(!ts) return '—';
+  try{
+    return new Date(ts).toLocaleString('ar-EG', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }catch(e){ return '—'; }
+}
+
+// الحقول اللي بنسجّل تغييراتها في سجل الأسعار (الأسعار الأربعة + عدد الوحدات)
+const PRICE_FIELDS = [
+  { key:'pack',      label:'عدد الوحدات داخل الكرتونة' },
+  { key:'buyCarton', label:'سعر الكرتونة (شراء)' },
+  { key:'buyPiece',  label:'سعر القطعة (شراء)' },
+  { key:'sellCarton',label:'سعر الكرتونة (بيع)' },
+  { key:'sellPiece', label:'سعر القطعة (بيع)' }
+];
+function fieldLabel(key){
+  const f = PRICE_FIELDS.find(x => x.key === key);
+  return f ? f.label : key;
 }
 
 // تحويل خانة فاضية لـ null ورقم لنumber
@@ -813,6 +918,10 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
 function renderKpis(){
   const t = totals();
   $('#kpiItems').textContent = state.items.length;
+  // خانة «آخر تعديل»: أحدث تعديل أو إضافة حصلت على أي صنف
+  const lastTs = state.items.reduce((m, it) => Math.max(m, it.updatedAt || 0, it.createdAt || 0), 0);
+  const lastEl = $('#lastEdit');
+  if(lastEl) lastEl.textContent = 'آخر تعديل: ' + (lastTs ? fmtDate(lastTs) : '—');
   $('#kpiProfit').textContent = fmt(t.carton);
   $('#kpiPieceProfit').textContent = fmt(t.piece);
   $('#kpiMargin').textContent = t.margin === null ? '—' : fmt(Math.round(t.margin)) + '٪';
@@ -867,6 +976,10 @@ function itemCard(it){
       <div class="card-pack">${escapeHtml(packTxt)}</div>
     </div>
     <div class="card-company">🏢 ${escapeHtml(it.company || 'بدون شركة')}</div>
+    <div class="card-meta">
+      <span>📅 أضيف: ${fmtDate(it.createdAt)}${it.updatedAt && it.createdAt && it.updatedAt > it.createdAt ? ' · ✏️ آخر تعديل: ' + fmtDate(it.updatedAt) : ''}</span>
+      <button class="meta-btn" data-history="${it.id}">السجل${(it.history||[]).length ? ' (' + (it.history||[]).length + ')' : ''}</button>
+    </div>
     <div class="prices">
       <div class="price-box buy">
         <div class="pb-title">شراء</div>
@@ -1087,6 +1200,7 @@ function openAdd(){
   $('#itemForm').reset();
   $('#f-id').value = '';
   $('#btnDelete').hidden = true;
+  $('#itemMeta').hidden = true;
   updateLivePreview();
   openSheet('#itemSheet');
   setTimeout(() => $('#f-name').focus(), 220);
@@ -1106,6 +1220,12 @@ function openEdit(id){
   $('#f-sellCarton').value = it.sellCarton ?? '';
   $('#f-sellPiece').value = it.sellPiece ?? '';
   $('#btnDelete').hidden = false;
+  // سطر التواريخ: تاريخ الإضافة وآخر تعديل
+  const meta = $('#itemMeta');
+  meta.hidden = false;
+  meta.textContent = '📅 أضيف: ' + fmtDate(it.createdAt) +
+    (it.updatedAt && it.updatedAt > (it.createdAt || 0) ? ' · ✏️ آخر تعديل: ' + fmtDate(it.updatedAt) : '') +
+    ' · عدد التغييرات المسجلة: ' + (it.history || []).length;
   updateLivePreview();
   openSheet('#itemSheet');
 }
@@ -1128,10 +1248,30 @@ function saveItem(e){
 
   if(id){
     const i = state.items.findIndex(x => x.id === id);
-    if(i > -1) state.items[i] = { ...state.items[i], ...data };
+    if(i > -1){
+      const before = state.items[i];
+      const now = Date.now();
+      // بنقارن الأسعار القديمة بالجديدة — كل قيمة اتغيرت بتتسجل في السجل
+      const changes = [];
+      PRICE_FIELDS.forEach(f => {
+        const oldV = num(before[f.key]);
+        const newV = num(data[f.key]);
+        if(oldV !== newV){
+          changes.push({ ts: now, kind: 'change', field: f.key, from: oldV, to: newV });
+        }
+      });
+      state.items[i] = {
+        ...before,
+        ...data,
+        createdAt: before.createdAt || now,
+        updatedAt: now,
+        history: [...(before.history || []), ...changes]
+      };
+    }
     toast('تم تعديل الصنف');
   }else{
-    state.items.unshift({ id: uid(), createdAt: Date.now(), ...data });
+    const now = Date.now();
+    state.items.unshift({ id: uid(), createdAt: now, updatedAt: now, history: [], ...data });
     toast('تمت إضافة الصنف');
   }
   saveData();
@@ -1151,6 +1291,56 @@ function deleteItem(id){
   toast('تم الحذف');
 }
 
+/* ---------- سجل الأسعار ---------- */
+
+// فتح سجل صنف معيّن
+function openHistory(id){
+  const it = state.items.find(i => i.id === id);
+  if(!it) return;
+  $('#historyTitle').textContent = 'سجل الأسعار — ' + it.name;
+  renderHistory(it);
+  openSheet('#historySheet');
+}
+
+// رسم قائمة التغييرات (الأحدث فوق)
+function renderHistory(it){
+  const box = $('#historyList');
+  const hist = it.history || [];
+  if(!hist.length){
+    box.innerHTML = '<div class="empty"><div class="empty-icon">🗒️</div><h2>مفيش تغييرات لسه</h2><p>أول ما تعدّل أي سعر أو عدد الوحدات، التغيير هيتسجل هنا بالتاريخ.</p></div>';
+    return;
+  }
+  // بنعرض الأحدث الأول، وبنحتفظ برقم كل تغيير الأصلي عشان زر «رجّع»
+  box.innerHTML = hist.map((e, i) => ({ e, i })).reverse().map(({ e, i }) => {
+    const current = num(it[e.field]);
+    const same = current !== null && num(e.from) !== null && current === num(e.from);
+    const kind = e.kind === 'restore' ? '<span class="hist-kind">استرجاع</span>' : '';
+    return '<div class="hist-row">' +
+      '<div class="hist-top"><b>' + escapeHtml(fieldLabel(e.field)) + '</b><span class="hist-date">' + fmtDate(e.ts) + '</span></div>' +
+      '<div class="hist-vals"><span class="hist-old">' + fmt(e.from) + '</span><span class="hist-arrow">←</span><span class="hist-new">' + fmt(e.to) + '</span>' + kind + '</div>' +
+      '<button class="hist-btn" data-restore="' + it.id + '|' + i + '" ' + (same ? 'disabled' : '') + '>' + (same ? 'القيمة الحالية هي دي' : 'رجّع القيمة القديمة (' + fmt(e.from) + ')') + '</button>' +
+      '</div>';
+  }).join('');
+}
+
+// استرجاع قيمة قديمة (وبيتسجل إنه رجّعها في تاريخها)
+function restoreValue(itemId, index){
+  const it = state.items.find(i => i.id === itemId);
+  if(!it) return;
+  const e = (it.history || [])[index];
+  if(!e) return;
+  const now = Date.now();
+  const current = num(it[e.field]);
+  it[e.field] = e.from;                 // نرجّع القيمة القديمة
+  it.updatedAt = now;
+  it.history = [...(it.history || []), { ts: now, kind: 'restore', field: e.field, from: current, to: e.from }];
+  saveData();
+  renderAll();
+  renderHistory(it);
+  if(!$('#itemSheet').hidden) openEdit(it.id);   // لو الفورم مفتوح، نحدّثه
+  toast('رجّعت ' + fieldLabel(e.field) + ' لـ ' + fmt(e.from));
+}
+
 /* ---------- النوافذ (Sheets) ---------- */
 
 // فتح نافذة من تحت
@@ -1164,7 +1354,7 @@ function openSheet(sel){
 
 // قفل كل النوافذ
 function closeSheets(keepBackdrop){
-  ['#itemSheet','#excelSheet','#shareSheet','#moreSheet'].forEach(s => { const el = $(s); if(el) el.hidden = true; });
+  ['#itemSheet','#excelSheet','#shareSheet','#moreSheet','#historySheet'].forEach(s => { const el = $(s); if(el) el.hidden = true; });
   $('#itemPicker').hidden = true;
   if(!keepBackdrop) $('#backdrop').hidden = true;
 }
@@ -1192,7 +1382,8 @@ const XLSX_HEADERS = [
   'سعر القطعة (بيع)',
   'ربح الكرتونة',
   'ربح القطعة',
-  'نسبة الربح %'
+  'نسبة الربح %',
+  'تاريخ الإضافة'
 ];
 
 // تصدير الجدول كله لملف إكسيل
@@ -1217,14 +1408,43 @@ function exportExcel(){
       c.sellP ?? '',
       c.cartonProfit === null ? '' : Number(c.cartonProfit.toFixed(2)),
       c.pieceProfit === null ? '' : Number(c.pieceProfit.toFixed(2)),
-      c.margin === null ? '' : Number(c.margin.toFixed(1))
+      c.margin === null ? '' : Number(c.margin.toFixed(1)),
+      fmtDate(it.createdAt)
     ];
   });
 
   const ws = XLSX.utils.aoa_to_sheet([XLSX_HEADERS, ...rows]);
-  ws['!cols'] = [{wch:32},{wch:18},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
+  ws['!cols'] = [{wch:32},{wch:18},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12},{wch:22}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'أسعار الجملة');
+
+  // شيت تاني اختياري: كل تغييرات الأسعار بالتاريخ
+  const withHistory = $('#expHistory') && $('#expHistory').checked;
+  if(withHistory){
+    const hHead = ['اسم الصنف','الشركة','نوع الحركة','الحقل','القيمة القديمة','القيمة الجديدة','التاريخ والوقت'];
+    const hRows = [];
+    items.forEach(it => {
+      (it.history || []).forEach(e => {
+        hRows.push([
+          it.name,
+          it.company || '',
+          e.kind === 'restore' ? 'استرجاع' : 'تغيير',
+          fieldLabel(e.field),
+          e.from === null ? '' : e.from,
+          e.to === null ? '' : e.to,
+          fmtDate(e.ts)
+        ]);
+      });
+    });
+    if(hRows.length){
+      hRows.reverse();
+      const hws = XLSX.utils.aoa_to_sheet([hHead, ...hRows]);
+      hws['!cols'] = [{wch:32},{wch:18},{wch:12},{wch:24},{wch:14},{wch:14},{wch:22}];
+      XLSX.utils.book_append_sheet(wb, hws, 'سجل الأسعار');
+    }else{
+      toast('مفيش تغييرات مسجلة لسه — الشيت التاني فاضي');
+    }
+  }
   const d = new Date();
   const name = (only === 'all' ? 'جدول-اسعار-جملة-' : 'اسعار-' + only + '-') + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '.xlsx';
   XLSX.writeFile(wb, name);
@@ -1260,7 +1480,9 @@ function importExcel(file){
         buyCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('شر')),
         buyPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('شر')),
         sellCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('بيع')),
-        sellPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('بيع'))
+        sellPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('بيع')),
+        // تاريخ الإضافة (اختياري) — لو موجود بنستخدمه، لو مش موجود بناخد وقت الاستيراد
+        added: pickColumn(headers, h => h.includes('تاريخ') && h.includes('اضاف'))
       };
 
       if(col.name === -1){
@@ -1273,9 +1495,13 @@ function importExcel(file){
         const row = aoa[r];
         if(!row || !row[col.name]) continue;
         const get = i => (i > -1 ? row[i] : '');
+        const addedRaw = String(get(col.added) || '').trim();
+        const addedTs = addedRaw ? new Date(addedRaw).getTime() : NaN;
         imported.push({
           id: uid(),
-          createdAt: Date.now(),
+          createdAt: isNaN(addedTs) ? Date.now() : addedTs,
+          updatedAt: isNaN(addedTs) ? Date.now() : addedTs,
+          history: [],
           name: String(get(col.name)).trim(),
           company: String(get(col.company) || '').trim(),
           pack: num(get(col.pack)),
@@ -1468,7 +1694,15 @@ function bindEvents(){
     const closeBtn = e.target.closest('[data-close-sheet]');
     const sheetBtn = e.target.closest('[data-sheet]');
     const screenBtn = e.target.closest('[data-screen]');
+    const histBtn = e.target.closest('[data-history]');
+    const restoreBtn = e.target.closest('[data-restore]');
 
+    if(histBtn) openHistory(histBtn.dataset.history);
+    if(restoreBtn){
+      const parts = restoreBtn.dataset.restore.split('|');
+      restoreValue(parts[0], Number(parts[1]));
+      return;
+    }
     if(edit) openEdit(edit.dataset.edit);
     if(del) deleteItem(del.dataset.del);
     if(shareItem){
