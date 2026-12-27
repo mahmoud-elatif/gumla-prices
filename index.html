@@ -787,12 +787,15 @@ function loadData(){
       if(oldRaw){
         const oldData = JSON.parse(oldRaw);
         const oldItems = Array.isArray(oldData) ? oldData : (oldData.items || []);
-        state.items = oldItems.map(it => ({
-          ...it,
-          createdAt: it.createdAt || Date.now(),
-          updatedAt: it.updatedAt || it.createdAt || Date.now(),
-          history: Array.isArray(it.history) ? it.history : []
-        }));
+        state.items = oldItems.map(it => {
+          const { section, ...rest } = it;   // «القسم» مش موجود في النسخة الجديدة
+          return {
+            ...rest,
+            createdAt: rest.createdAt || Date.now(),
+            updatedAt: rest.updatedAt || rest.createdAt || Date.now(),
+            history: Array.isArray(rest.history) ? rest.history : []
+          };
+        });
         saveData();
         return;
       }
@@ -837,12 +840,18 @@ function fmt(n){
   return s;
 }
 
-// تاريخ ووقت مقروء بالعربي: ٢٧‏/١٢‏/٢٠٢٦، ٨:٣٤ م
+// تاريخ ووقت مقروء بالعربي: ٢٧/١٢/٢٠٢٦ - ٠٨:٣٤ م
+// (بنكتبه بإيدينا بدل toLocaleString عشان الأرقام والترتيب يطلعوا نضيفين في RTL)
 function fmtDate(ts){
   if(!ts) return '—';
-  try{
-    return new Date(ts).toLocaleString('ar-EG', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-  }catch(e){ return '—'; }
+  const d = new Date(ts);
+  if(isNaN(d.getTime())) return '—';
+  const ar = str => String(str).replace(/[0-9]/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+  const pad = n => String(n).padStart(2, '0');
+  const date = ar(pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear());
+  const h24 = d.getHours();
+  const time = ar(pad(h24 % 12 || 12) + ':' + pad(d.getMinutes())) + (h24 < 12 ? ' ص' : ' م');
+  return date + ' - ' + time;
 }
 
 // الحقول اللي بنسجّل تغييراتها في سجل الأسعار (الأسعار الأربعة + عدد الوحدات)
