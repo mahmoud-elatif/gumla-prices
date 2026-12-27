@@ -18,6 +18,11 @@
   <meta name="apple-mobile-web-app-title" content="جملة أونلاين">
   <meta name="description" content="جدول أسعار الجملة: كرتونة وقطعة، شراء وبيع، مع صافي الربح والتصدير والاستيراد من إكسيل">
   <title>جدول أسعار جملة أونلاين</title>
+  <!-- عشان يتثبت على الشاشة الرئيسية زي التطبيقات (PWA) -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   <style>
 /* ============================================================
    جدول أسعار جملة أونلاين — ملف الألوان والشكل (style.css)
@@ -1786,6 +1791,14 @@ loadData();
 bindEvents();
 renderAll();
 
+</script>
+<!-- تسجيل الـ Service Worker: بيخلي التطبيق يفتح من غير نت بعد أول مرة -->
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
