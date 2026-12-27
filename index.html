@@ -128,6 +128,8 @@ p{margin:0}
   display:flex;gap:7px;overflow-x:auto;margin-top:10px;
   padding-bottom:2px;scrollbar-width:none;
 }
+#chips{margin-top:6px}
+.chip-company{background:rgba(255,255,255,.1)}
 .chips::-webkit-scrollbar{display:none}
 .chip{
   border:0;flex:0 0 auto;padding:7px 13px;border-radius:999px;
@@ -191,6 +193,11 @@ p{margin:0}
 .pill.bad{background:#fdeaea;color:#b91c1c}
 .pill.none{background:#fff7e6;color:var(--warn)}
 
+.card-company{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:5px}
+.section-count{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 7px;font-size:11px;margin-right:2px}
+.plain-select{height:46px;border-radius:13px;border:1px solid var(--line);background:#f8faf9;padding:0 10px;color:var(--ink);outline:0}
+.shot-company{color:#6b7f7a;font-size:11px}
+
 .card-actions{display:flex;gap:8px;margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
 .card-actions button{
   flex:1;border:0;background:#f4f7f6;color:#31413e;border-radius:11px;
@@ -234,19 +241,19 @@ p{margin:0}
   background:rgba(255,255,255,.97);
   backdrop-filter:blur(8px);
   border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(5,1fr);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(6,1fr);
+  padding:6px 2px calc(6px + env(safe-area-inset-bottom));
 }
 .tab{
   border:0;background:transparent;color:#7c918c;
   display:flex;flex-direction:column;align-items:center;gap:2px;
-  font-size:10.5px;font-weight:700;padding:4px 0;border-radius:12px;
+  font-size:10px;font-weight:700;padding:4px 0;border-radius:12px;
 }
-.tab-ico{font-size:18px;line-height:1}
+.tab-ico{font-size:16px;line-height:1}
 .tab.is-active{color:var(--brand)}
 .tab.is-active .tab-ico{transform:translateY(-1px)}
 .tab-add .tab-ico{
-  width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;
+  width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;
   display:grid;place-items:center;font-size:22px;margin-top:-14px;
   box-shadow:0 6px 14px rgba(15,118,110,.35);
 }
@@ -415,6 +422,8 @@ p{margin:0}
       <button class="search-clear" id="searchClear" title="مسح" hidden>×</button>
     </div>
 
+    <!-- أزرار الشركات (الفلتر الأول) -->
+    <div class="chips" id="companyChips"></div>
     <!-- أزرار الأقسام -->
     <div class="chips" id="chips"></div>
   </header>
@@ -427,6 +436,7 @@ p{margin:0}
       <div class="list-toolbar">
         <span id="listCount" class="list-count">٠ صنف</span>
         <select id="sortSelect" class="sort-select" title="الترتيب">
+          <option value="company">ترتيب: الشركة</option>
           <option value="section">ترتيب: القسم</option>
           <option value="name">ترتيب: الاسم</option>
           <option value="profit">ترتيب: الربح</option>
@@ -446,6 +456,20 @@ p{margin:0}
     </section>
 
     <!-- شاشة الأرباح -->
+    <!-- شاشة الشركات -->
+    <section id="screen-companies" class="screen">
+      <div class="profit-head">
+        <h2>الشركات / الموردين</h2>
+        <p>كل شركة وعدد أصنافها وإجمالي ربحها. اضغط على أي شركة تشوف أصنافها.</p>
+      </div>
+      <div id="companiesList" class="list"></div>
+      <div id="companiesEmpty" class="empty" hidden>
+        <div class="empty-icon">🏢</div>
+        <h2>مفيش شركات لسه</h2>
+        <p>اكتب اسم الشركة في أي صنف، وهتظهر هنا لوحدها.</p>
+      </div>
+    </section>
+
     <section id="screen-profit" class="screen">
       <div class="profit-head">
         <h2>صافي الربح</h2>
@@ -483,6 +507,9 @@ p{margin:0}
     <button class="tab is-active" data-screen="list">
       <span class="tab-ico">▤</span><span>الجدول</span>
     </button>
+    <button class="tab" data-screen="companies">
+      <span class="tab-ico">🏢</span><span>الشركات</span>
+    </button>
     <button class="tab" data-screen="profit">
       <span class="tab-ico">٪</span><span>الأرباح</span>
     </button>
@@ -516,10 +543,16 @@ p{margin:0}
       <input id="f-name" type="text" required placeholder="مثال: عبوة بسمة ملون فاخر ٥٠ جم">
     </label>
     <label class="field">
+      <span>الشركة / المورد</span>
+      <input id="f-company" type="text" list="companiesList" placeholder="مثال: شركة بسمة">
+      <small>اكتب شركة جديدة أو اختار شركة موجودة من القائمة</small>
+    </label>
+    <label class="field">
       <span>القسم (اختياري)</span>
       <input id="f-section" type="text" list="sectionsList" placeholder="مثال: حنة / مستحضرات">
       <datalist id="sectionsList"></datalist>
     </label>
+    <datalist id="companiesList"></datalist>
     <label class="field">
       <span>عدد الوحدات داخل الكرتونة <b style="color:#b91c1c">*</b></span>
       <input id="f-pack" type="number" inputmode="numeric" min="1" step="1" placeholder="مثال: ١٢" required>
@@ -581,6 +614,10 @@ p{margin:0}
       <span class="big-action-ico">⤒</span>
       <span><b>استيراد ملف إكسيل</b><small>يقرأ ملف بنفس الأعمدة ويضيفه للجدول</small></span>
     </button>
+    <label class="field">
+      <span>تصدير شركة واحدة بس</span>
+      <select id="exportCompany" class="plain-select"></select>
+    </label>
     <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden>
     <p class="hint">أعمدة الملف: اسم الصنف · القسم · عدد الوحدات داخل الكرتونة · سعر الكرتونة (شراء) · سعر القطعة (شراء) · سعر الكرتونة (بيع) · سعر القطعة (بيع)</p>
   </div>
@@ -665,11 +702,11 @@ const STORE_KEY = 'gumla_prices_v1';   // اسم الخانة اللي بنحف�
 // ملاحظة مهمة: أسعار الشراء في الصورة مش واضحة، فسايبينها فاضية (null)
 // لحد ما تتأكد. البرنامج بيحسب الربح بس لما سعر الشراء موجود.
 const SEED_ITEMS = [
-  { name:'عبوة بسمة ملون فاخر ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:230, sellPiece:52 },
-  { name:'عبوة بسمة ملون بالتقليد ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:260, sellPiece:50 },
-  { name:'عبوة بسمة الأسمر ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:940, sellPiece:94 },
-  { name:'عبوة بسمة زيرو ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:861, sellPiece:48 },
-  { name:'عبوة بسمة غزارة ٥٠ جم', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:670, sellPiece:35 }
+  { name:'عبوة بسمة ملون فاخر ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:230, sellPiece:52 },
+  { name:'عبوة بسمة ملون بالتقليد ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:260, sellPiece:50 },
+  { name:'عبوة بسمة الأسمر ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:940, sellPiece:94 },
+  { name:'عبوة بسمة زيرو ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:861, sellPiece:48 },
+  { name:'عبوة بسمة غزارة ٥٠ جم', company:'', section:'حنة وألوان', pack:null, buyCarton:null, buyPiece:null, sellCarton:670, sellPiece:35 }
 ];
 
 // حالة التطبيق (كل حاجة بتتحكم في الشاشة)
@@ -677,7 +714,8 @@ const state = {
   items: [],          // الأصناف
   query: '',          // كلمة البحث
   section: 'all',     // القسم المختار
-  sort: 'section'     // الترتيب
+  company: 'all',     // الشركة المختارة
+  sort: 'company'     // الترتيب
 };
 
 // قراءة البيانات من المتصفح. أول مرة بتحط الأصناف اللي من الصورة.
@@ -785,9 +823,18 @@ function renderKpis(){
 
 // أزرار الأقسام
 function renderChips(){
+  // صف الشركات
+  const companies = [...new Set(state.items.map(i => (i.company || '').trim()).filter(Boolean))];
+  $('#companyChips').innerHTML = ['all', ...companies].map(c => {
+    const label = c === 'all' ? 'كل الشركات' : c;
+    const active = state.company === c ? ' is-active' : '';
+    return `<button class="chip chip-company${active}" data-company="${escapeAttr(c)}">${escapeHtml(label)}</button>`;
+  }).join('');
+
+  // صف الأقسام
   const sections = ['all', ...new Set(state.items.map(i => (i.section || '').trim()).filter(Boolean))];
   $('#chips').innerHTML = sections.map(s => {
-    const label = s === 'all' ? 'الكل' : s;
+    const label = s === 'all' ? 'كل الأقسام' : s;
     const active = state.section === s ? ' is-active' : '';
     return `<button class="chip${active}" data-section="${escapeAttr(s)}">${escapeHtml(label)}</button>`;
   }).join('');
@@ -798,15 +845,17 @@ function visibleItems(){
   const q = norm(state.query);
   let list = state.items.filter(it => {
     if(state.section !== 'all' && (it.section || '').trim() !== state.section) return false;
+    if(state.company !== 'all' && (it.company || '').trim() !== state.company) return false;
     if(!q) return true;
-    return norm(it.name).includes(q) || norm(it.section).includes(q);
+    return norm(it.name).includes(q) || norm(it.section).includes(q) || norm(it.company).includes(q);
   });
 
   const profitOf = it => { const c = calc(it); return c.cartonProfit === null ? -Infinity : c.cartonProfit; };
   if(state.sort === 'name') list.sort((a,b) => String(a.name).localeCompare(String(b.name), 'ar'));
   else if(state.sort === 'profit') list.sort((a,b) => profitOf(b) - profitOf(a));
   else if(state.sort === 'new') list.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
-  else list.sort((a,b) => String(a.section||'').localeCompare(String(b.section||''), 'ar'));
+  else if(state.sort === 'section') list.sort((a,b) => String(a.section||'').localeCompare(String(b.section||''), 'ar'));
+  else list.sort((a,b) => String(a.company||'').localeCompare(String(b.company||''), 'ar'));
   return list;
 }
 
@@ -828,6 +877,7 @@ function itemCard(it){
       <div class="card-name">${escapeHtml(it.name)}</div>
       <div class="card-pack">${escapeHtml(packTxt)}</div>
     </div>
+    <div class="card-company">🏢 ${escapeHtml(it.company || 'بدون شركة')}</div>
     <div class="prices">
       <div class="price-box buy">
         <div class="pb-title">شراء</div>
@@ -864,15 +914,15 @@ function renderList(){
   }
 
   // لو الترتيب بالقسم: نعرض عنوان لكل قسم
-  if(state.sort === 'section' && state.section === 'all'){
+  if(state.sort === 'company'){
     const groups = new Map();
     list.forEach(it => {
-      const key = (it.section || 'بدون قسم').trim() || 'بدون قسم';
+      const key = (it.company || 'بدون شركة').trim() || 'بدون شركة';
       if(!groups.has(key)) groups.set(key, []);
       groups.get(key).push(it);
     });
-    wrap.innerHTML = Array.from(groups.entries()).map(([sec, items]) =>
-      `<div class="section-head">${escapeHtml(sec)}</div>` + items.map(itemCard).join('')
+    wrap.innerHTML = Array.from(groups.entries()).map(([comp, items]) =>
+      `<div class="section-head">🏢 ${escapeHtml(comp)} <span class="section-count">${items.length}</span></div>` + items.map(itemCard).join('')
     ).join('');
   }else{
     wrap.innerHTML = list.map(itemCard).join('');
@@ -924,6 +974,7 @@ function renderAll(){
   renderChips();
   renderList();
   renderProfit();
+  renderCompanies();
   renderKpis();
   fillSectionsList();
 }
@@ -932,6 +983,51 @@ function renderAll(){
 function fillSectionsList(){
   const secs = [...new Set(state.items.map(i => (i.section||'').trim()).filter(Boolean))];
   $('#sectionsList').innerHTML = secs.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+
+  // الشركات في قائمة الاختيار
+  const comps = [...new Set(state.items.map(i => (i.company||'').trim()).filter(Boolean))];
+  $('#companiesList').innerHTML = comps.map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
+
+  // قائمة «تصدير شركة واحدة»
+  const sel = $('#exportCompany');
+  const current = sel.value;
+  sel.innerHTML = '<option value="all">كل الشركات</option>' +
+    comps.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+  sel.value = comps.includes(current) || current === 'all' ? current : 'all';
+}
+
+// شاشة الشركات: عدد الأصناف وربح كل شركة
+function renderCompanies(){
+  const map = new Map();
+  state.items.forEach(it => {
+    const key = (it.company || 'بدون شركة').trim() || 'بدون شركة';
+    const c = calc(it);
+    if(!map.has(key)) map.set(key, { name:key, count:0, carton:0, piece:0, sell:0, missing:0 });
+    const g = map.get(key);
+    g.count++;
+    if(c.cartonProfit !== null){ g.carton += c.cartonProfit; g.sell += c.sellC; }
+    if(c.pieceProfit !== null){ g.piece += c.pieceProfit; }
+    if(c.cartonProfit === null && c.pieceProfit === null) g.missing++;
+  });
+
+  const rows = Array.from(map.values()).sort((a,b) => b.count - a.count);
+  $('#companiesEmpty').hidden = rows.length > 0;
+  $('#companiesList').innerHTML = rows.map(g => {
+    const margin = g.sell > 0 ? Math.round(g.carton / g.sell * 100) : null;
+    return `
+    <article class="card" data-company-card="${escapeAttr(g.name)}">
+      <div class="card-top">
+        <div class="card-name">🏢 ${escapeHtml(g.name)}</div>
+        <div class="card-pack">${g.count} صنف</div>
+      </div>
+      <div class="profit-line">
+        <span class="pill ${g.carton > 0 ? 'good' : ''}">ربح الكرتونة ${fmt(g.carton)}</span>
+        <span class="pill">ربح القطعة ${fmt(g.piece)}</span>
+        ${margin === null ? '' : `<span class="pill">النسبة ${margin}٪</span>`}
+        ${g.missing ? `<span class="pill none">${g.missing} ناقص شراء</span>` : ''}
+      </div>
+    </article>`;
+  }).join('');
 }
 
 /* ---------- أدوات حماية النص ---------- */
@@ -1017,6 +1113,7 @@ function openEdit(id){
   $('#sheetTitle').textContent = 'تعديل صنف';
   $('#f-id').value = it.id;
   $('#f-name').value = it.name || '';
+  $('#f-company').value = it.company || '';
   $('#f-section').value = it.section || '';
   $('#f-pack').value = it.pack ?? '';
   $('#f-buyCarton').value = it.buyCarton ?? '';
@@ -1034,6 +1131,7 @@ function saveItem(e){
   const id = $('#f-id').value;
   const data = {
     name: $('#f-name').value.trim(),
+    company: $('#f-company').value.trim(),
     section: $('#f-section').value.trim(),
     pack: num($('#f-pack').value),
     buyCarton: num($('#f-buyCarton').value),
@@ -1102,6 +1200,7 @@ function toast(msg){
 // أسماء الأعمدة بالظبط زي الورقة اللي عند محمود + أعمدة الربح
 const XLSX_HEADERS = [
   'اسم الصنف',
+  'الشركة',
   'القسم',
   'عدد الوحدات داخل الكرتونة',
   'سعر الكرتونة (شراء)',
@@ -1118,10 +1217,16 @@ function exportExcel(){
   if(!window.XLSX){ toast('مكتبة إكسيل مش محمّلة — اتأكد من النت'); return; }
   if(!state.items.length){ toast('الجدول فاضي'); return; }
 
-  const rows = state.items.map(it => {
+  // ممكن نصدّر شركة واحدة بس
+  const only = $('#exportCompany') ? $('#exportCompany').value : 'all';
+  const items = only === 'all' ? state.items : state.items.filter(it => (it.company || '').trim() === only);
+  if(!items.length){ toast('مفيش أصناف في الشركة دي'); return; }
+
+  const rows = items.map(it => {
     const c = calc(it);
     return [
       it.name,
+      it.company || '',
       it.section || '',
       c.pack ?? '',
       c.buyC ?? '',
@@ -1135,11 +1240,11 @@ function exportExcel(){
   });
 
   const ws = XLSX.utils.aoa_to_sheet([XLSX_HEADERS, ...rows]);
-  ws['!cols'] = [{wch:32},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
+  ws['!cols'] = [{wch:32},{wch:18},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14},{wch:14},{wch:12}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'أسعار الجملة');
   const d = new Date();
-  const name = 'جدول-اسعار-جملة-' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '.xlsx';
+  const name = (only === 'all' ? 'جدول-اسعار-جملة-' : 'اسعار-' + only + '-') + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '.xlsx';
   XLSX.writeFile(wb, name);
   closeSheets();
   toast('تم تنزيل ملف الإكسيل');
@@ -1167,6 +1272,7 @@ function importExcel(file){
       const headers = aoa[0].map(h => String(h ?? ''));
       const col = {
         name: pickColumn(headers, h => h.includes('اسم') || h === 'الصنف'),
+        company: pickColumn(headers, h => h.includes('شركة') || h.includes('مورد')),
         section: pickColumn(headers, h => h.includes('قسم')),
         pack: pickColumn(headers, h => h.includes('عدد') || h.includes('وحدات')),
         buyCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('شر')),
@@ -1189,6 +1295,7 @@ function importExcel(file){
           id: uid(),
           createdAt: Date.now(),
           name: String(get(col.name)).trim(),
+          company: String(get(col.company) || '').trim(),
           section: String(get(col.section) || '').trim(),
           pack: num(get(col.pack)),
           buyCarton: num(get(col.buyCarton)),
@@ -1286,7 +1393,8 @@ function buildListShot(){
     const price = c.sellC === null ? '—' : fmt(c.sellC);
     const piece = c.sellP === null ? '' : ' · قطعة ' + fmt(c.sellP);
     const pr = c.cartonProfit === null ? '' : ' (ربح ' + fmt(c.cartonProfit) + ')';
-    return '<div class="shot-row"><span class="n">' + escapeHtml(it.name) + '</span><span>' + price + piece + pr + '</span></div>';
+    const comp = it.company ? '<span class="shot-company">' + escapeHtml(it.company) + '</span> ' : '';
+    return '<div class="shot-row"><span class="n">' + comp + escapeHtml(it.name) + '</span><span>' + price + piece + pr + '</span></div>';
   }).join('');
 
   const more = items.length > 60 ? '<div class="shot-row"><span class="n">… وفي ' + (items.length - 60) + ' صنف كمان</span><span></span></div>' : '';
@@ -1336,6 +1444,15 @@ function shootScreen(){
   setTimeout(() => shareElement($('#app'), 'جدول-الجملة-' + Date.now() + '.png', 'جدول أسعار جملة أونلاين'), 260);
 }
 
+/* ---------- ٦-ب) تبديل الشاشات ---------- */
+
+// بتفتح شاشة وتقفل الباقي وتظبط التاب النشط
+function switchScreen(name){
+  $$('.tab').forEach(t => t.classList.toggle('is-active', t.dataset.screen === name));
+  $$('.screen').forEach(s => s.classList.toggle('is-active', s.id === 'screen-' + name));
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
 /* ---------- ٧) ربط الأزرار (Events) ---------- */
 
 function bindEvents(){
@@ -1347,6 +1464,14 @@ function bindEvents(){
   });
   $('#searchClear').addEventListener('click', () => {
     state.query = ''; $('#searchInput').value = ''; $('#searchClear').hidden = true; renderList();
+  });
+
+  // الشركات
+  $('#companyChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if(!b) return;
+    state.company = b.dataset.company;
+    renderChips(); renderList();
   });
 
   // الأقسام
@@ -1381,10 +1506,17 @@ function bindEvents(){
     if(imp){ closeSheets(); $('#fileInput').click(); }
     if(closeBtn) closeSheets();
     if(sheetBtn) openSheet(sheetBtn.dataset.sheet === 'excel' ? '#excelSheet' : '#shareSheet');
-    if(screenBtn){
-      $$('.tab').forEach(t => t.classList.toggle('is-active', t === screenBtn));
-      $$('.screen').forEach(s => s.classList.toggle('is-active', s.id === 'screen-' + screenBtn.dataset.screen));
-      window.scrollTo({ top:0, behavior:'smooth' });
+    if(screenBtn) switchScreen(screenBtn.dataset.screen);
+
+    // ضغط على شركة في شاشة الشركات -> يفلتر الجدول عليها
+    const compCard = e.target.closest('[data-company-card]');
+    if(compCard){
+      state.company = compCard.dataset.companyCard;
+      state.sort = 'company';
+      $('#sortSelect').value = 'company';
+      renderChips(); renderList();
+      switchScreen('list');
+      toast('بنعرض أصناف: ' + compCard.dataset.companyCard);
     }
   });
 
