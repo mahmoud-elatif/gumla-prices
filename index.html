@@ -1254,7 +1254,8 @@ function importExcel(file){
       const headers = aoa[0].map(h => String(h ?? ''));
       const col = {
         name: pickColumn(headers, h => h.includes('اسم') || h === 'الصنف'),
-        company: pickColumn(headers, h => h.includes('شركة') || h.includes('مورد')),
+        // ملاحظة: بنكتب «شرك» مش «شركة» لأن norm بتحوّل التاء المربوطة لهاء
+        company: pickColumn(headers, h => h.includes('شرك') || h.includes('مورد')),
         pack: pickColumn(headers, h => h.includes('عدد') || h.includes('وحدات')),
         buyCarton: pickColumn(headers, h => h.includes('كرتون') && h.includes('شر')),
         buyPiece: pickColumn(headers, h => h.includes('قطع') && h.includes('شر')),
