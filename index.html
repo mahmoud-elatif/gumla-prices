@@ -543,7 +543,50 @@ p{margin:0}
       <div id="profitList" class="list"></div>
     </section>
 
-  </main>
+  <style>
+/* ===== فوتر Top Target Tech — آخر كل صفحة: لوجو + اسم الشركة + رقم + واتساب ===== */
+.ttt-credit{--ttt-fg:#6b584a;--ttt-line:rgba(23,17,13,.12);--ttt-wa:#1faa55;
+  border-top:1px solid var(--ttt-line);padding:14px 16px;font-size:12.5px;line-height:1.7;
+  color:var(--ttt-fg);text-align:center}
+.ttt-credit__in{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;gap:10px 18px}
+.ttt-credit__brand{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
+.ttt-credit__logo{height:22px;width:auto;display:block;opacity:.95}
+.ttt-credit__txt b{font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.ttt-credit__contact{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;flex:0 0 auto}
+.ttt-credit__tel{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;
+  font-weight:700;direction:ltr;unicode-bidi:embed}
+.ttt-credit__tel:hover{text-decoration:underline}
+.ttt-credit__wa{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;
+  background:var(--ttt-wa);border-radius:999px;padding:5px 11px;font-weight:700;font-size:12px;line-height:1}
+.ttt-credit__wa:hover{filter:brightness(1.08)}
+.ttt-credit__wa svg{width:14px;height:14px;flex:0 0 auto}
+/* نسخة الخلفية الغامقة (فوتر المطاعم مثلًا) */
+.ttt-credit--dark{--ttt-fg:#cbb9a5;--ttt-line:rgba(255,255,255,.14)}
+/* على الموبايل: اللوجو والكلام في سطر، والرقم وواتساب في سطر تحتهم */
+@media (max-width:520px){
+  .ttt-credit{padding:12px 14px;font-size:12px}
+  .ttt-credit__in{gap:9px 14px}
+  .ttt-credit__logo{height:20px}
+}
+/* الصفحات اللي فيها زرار عايم (السلة) فوق آخر المحتوى على الموبايل — مسافة زيادة تحته */
+@media (max-width:879px){
+  .ttt-credit--lift{padding-bottom:72px}
+}
+</style>
+<div class="ttt-credit" dir="rtl">
+  <div class="ttt-credit__in">
+    <span class="ttt-credit__brand">
+      <img class="ttt-credit__logo" src="data:image/png;base64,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" alt="Top Target Tech" height="22">
+      <span class="ttt-credit__txt">تم التطوير بواسطة <b>Top Target Tech</b></span>
+    </span>
+    <span class="ttt-credit__contact">
+      <a class="ttt-credit__tel" href="tel:+201004200795" aria-label="اتصل بـ Top Target Tech">0100 420 0795</a>
+      <a class="ttt-credit__wa" href="https://wa.me/201004200795" target="_blank" rel="noopener" aria-label="كلمنا على واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m0 18.15c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.3-8.244.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24"/></svg> واتساب</a>
+    </span>
+  </div>
+</div>
+</main>
 
   <!-- ===== الشريط السفلي ===== -->
   <nav class="tabbar" id="tabbar">
